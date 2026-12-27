@@ -1,1321 +1,2210 @@
 ```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Three Little Bunnies &amp; The Big Brown Bear — 16:9 Animated Cartoon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>So'nggi zaryad — 3:30 Animatsion Multfilm</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
-
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #07090e;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
-    }
-
-    /* 16:9 Widescreen Cinema Stage */
-    #cinema-stage {
-      position: relative;
-      width: min(100vw, calc(100vh * 16 / 9));
-      height: min(100vh, calc(100vw * 9 / 16));
-      aspect-ratio: 16 / 9;
-      background: #141a24;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-      border-radius: 8px;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Auto-hiding Minimalist Cinema HUD */
-    #hud {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 20%, #161b2e 0%, #090b12 100%);
+      color: #f1f5f9;
+      overflow-x: hidden;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 14px 20px;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
-
-    #cinema-stage:hover #hud,
-    #hud.visible {
-      opacity: 1;
-    }
-
-    .hud-top {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      justify-content: center;
     }
-
-    .badge {
-      background: rgba(12, 16, 24, 0.68);
-      backdrop-filter: blur(8px);
-      color: #fff;
-      padding: 6px 14px;
+    /* Custom range slider for smooth scrubbing */
+    input[type="range"].timeline-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].timeline-slider::-webkit-slider-runnable-track {
+      height: 6px;
       border-radius: 999px;
-      font-size: clamp(11px, 1.15vw, 14px);
-      font-weight: 600;
-      letter-spacing: 0.4px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      background: rgba(148, 163, 184, 0.25);
     }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
+    input[type="range"].timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      background: #ff4757;
-      box-shadow: 0 0 8px #ff4757;
+      background: #38bdf8;
+      margin-top: -4px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      transition: transform 0.15s ease;
     }
-
-    .hud-bottom {
-      pointer-events: auto;
-      background: linear-gradient(to top, rgba(8, 10, 16, 0.88), rgba(8, 10, 16, 0.45));
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    button.ctrl-btn {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 9px;
-      font-size: clamp(11px, 1.1vw, 13px);
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.2s ease;
-      white-space: nowrap;
-    }
-
-    button.ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.24);
-      transform: translateY(-1px);
-    }
-
-    button.ctrl-btn.primary {
-      background: #ff9f1c;
-      color: #141414;
-      border-color: #ffbf69;
-    }
-
-    button.ctrl-btn.export {
-      background: #10b981;
-      color: #06281e;
-      border-color: #34d399;
-    }
-
-    button.ctrl-btn.export:hover {
-      background: #34d399;
-    }
-
-    button.ctrl-btn.danger {
-      background: #ef4444;
-      color: #fff;
-      border-color: #f87171;
-    }
-
-    #export-banner {
-      position: absolute;
-      top: 56px;
-      right: 20px;
-      z-index: 25;
-      background: rgba(10, 15, 26, 0.88);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      border-radius: 12px;
-      padding: 10px 14px;
-      color: #f8fafc;
-      font-size: 12px;
-      display: none;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-      pointer-events: auto;
-    }
-
-    #export-banner.active {
-      display: flex;
-    }
-
-    .rec-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #ef4444;
-      box-shadow: 0 0 10px #ef4444;
-      animation: pulseRec 1s infinite alternate;
-    }
-
-    @keyframes pulseRec {
-      from { opacity: 0.4; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1.15); }
-    }
-
-    #timeline-wrap {
-      flex: 1;
-      min-width: 150px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    #scrubber {
-      flex: 1;
-      accent-color: #ff9f1c;
-      cursor: pointer;
-      height: 5px;
-    }
-
-    #time-label {
-      color: #e2e8f0;
-      font-variant-numeric: tabular-nums;
-      font-size: clamp(11px, 1.1vw, 13px);
-      font-weight: 600;
-      min-width: 82px;
-      text-align: right;
+    input[type="range"].timeline-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.25);
     }
   </style>
 </head>
-<body>
-  <div id="cinema-stage">
-    <canvas id="stage"></canvas>
+<body class="p-2 sm:p-4 select-none">
 
-    <!-- Floating Video Export Status & Instant Save Pill -->
-    <div id="export-banner" role="status" aria-live="polite">
-      <span class="rec-dot"></span>
-      <span id="export-status-text">REC 0% (00:00 / 03:30)</span>
-      <button class="ctrl-btn danger" id="btn-stop-export" type="button">⏹ Stop &amp; Save Now</button>
+  <!-- Main Cinema Stage Wrapper -->
+  <div class="w-full max-w-6xl flex flex-col gap-3">
+    
+    <!-- Top Minimal Studio Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-slate-100">
+          So'nggi zaryad <span class="text-slate-400 font-normal hidden sm:inline">• 3:30 Original 2D Animatsiya</span>
+        </h1>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span id="actBadge" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700/70 text-sky-300 font-medium">
+          1-Parda: 3% Qoldi
+        </span>
+      </div>
     </div>
 
-    <div id="hud">
-      <div class="hud-top">
-        <div class="badge"><span class="live-dot"></span> <span id="act-label">ACT 1 • THREE LITTLE BUNNIES</span></div>
-        <div class="badge">16:9 • 03:30</div>
+    <!-- 16:9 Widescreen Viewport Container -->
+    <div id="stageWrapper" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] border border-slate-800/80">
+      <canvas id="cartoonCanvas" class="w-full h-full block"></canvas>
+
+      <!-- Subtle Audio Unlock Pill (only visible if browser blocks autoplay audio) -->
+      <button id="audioUnlockBanner" class="hidden absolute top-4 right-4 z-20 items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/85 hover:bg-slate-800 text-amber-300 border border-amber-400/40 text-xs font-medium backdrop-blur-md shadow-lg transition">
+        <span>🔇 Ovozni yoqish uchun bosing</span>
+      </button>
+
+      <!-- Recording Indicator -->
+      <div id="recIndicator" class="hidden absolute top-4 left-4 z-20 items-center gap-2 px-3 py-1.5 rounded-full bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-medium backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+        <span id="recText">WebM yozilmoqda...</span>
+      </div>
+    </div>
+
+    <!-- Compact Playback & Studio Controls -->
+    <div class="w-full rounded-2xl bg-slate-900/85 border border-slate-800/80 backdrop-blur-md p-3 sm:p-3.5 flex flex-col gap-3 shadow-xl">
+      
+      <!-- Timeline Scrubber Row -->
+      <div class="flex items-center gap-3">
+        <span id="currentTimeLabel" class="text-xs font-mono text-slate-300 w-10 text-right">0:00</span>
+        <div class="relative flex-1 flex items-center">
+          <!-- Act Marker Ticks -->
+          <div class="absolute inset-x-0 flex justify-between pointer-events-none px-1 opacity-40">
+            <span class="w-0.5 h-2 bg-slate-400"></span>
+            <span class="w-0.5 h-2 bg-slate-400"></span>
+            <span class="w-0.5 h-2 bg-slate-400"></span>
+            <span class="w-0.5 h-2 bg-slate-400"></span>
+            <span class="w-0.5 h-2 bg-slate-400"></span>
+            <span class="w-0.5 h-2 bg-slate-400"></span>
+          </div>
+          <input id="scrubber" type="range" min="0" max="210" step="0.05" value="0" class="timeline-slider w-full z-10" aria-label="Vaqt shkalasi" />
+        </div>
+        <span class="text-xs font-mono text-slate-400 w-10">3:30</span>
       </div>
 
-      <div class="hud-bottom">
-        <button class="ctrl-btn primary" id="btn-play" type="button">⏸ Pause</button>
-        <button class="ctrl-btn" id="btn-restart" type="button">↺ Restart</button>
-        <button class="ctrl-btn export" id="btn-export" type="button">⬇ Export Video</button>
-        <div id="timeline-wrap">
-          <input type="range" id="scrubber" min="0" max="210" step="0.1" value="0" aria-label="Timeline scrubber" />
-          <span id="time-label">00:00 / 03:30</span>
+      <!-- Buttons & Act Jump Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        
+        <!-- Left Transport Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="playPauseBtn" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-md shadow-sky-500/20">
+            <span id="playIcon">⏸</span>
+            <span id="playLabel">Pauza</span>
+          </button>
+
+          <button id="restartBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs sm:text-sm font-medium transition border border-slate-700/60" title="Boshidan boshlash">
+            ↺ <span class="hidden sm:inline">Qayta</span>
+          </button>
+
+          <button id="muteBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs sm:text-sm font-medium transition border border-slate-700/60" title="Ovozni o'chirish/yoqish">
+            <span id="muteIcon">🔊</span>
+          </button>
         </div>
+
+        <!-- Center Act Jump Pills -->
+        <div class="flex items-center gap-1 overflow-x-auto py-0.5">
+          <button data-act="0" class="act-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-sky-500/20 text-sky-300 border border-sky-500/40">1. 3%</button>
+          <button data-act="1" class="act-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800/80 text-slate-400 hover:text-slate-200 border border-slate-700/50">2. Oshxona</button>
+          <button data-act="2" class="act-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800/80 text-slate-400 hover:text-slate-200 border border-slate-700/50">3. Qisqa tutashuv</button>
+          <button data-act="3" class="act-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800/80 text-slate-400 hover:text-slate-200 border border-slate-700/50">4. Dinamo</button>
+          <button data-act="4" class="act-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800/80 text-slate-400 hover:text-slate-200 border border-slate-700/50">5. Haqiqat</button>
+        </div>
+
+        <!-- Right Export WebM Control -->
+        <div class="flex items-center gap-2">
+          <button id="exportBtn" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-300 border border-emerald-500/40 text-xs font-medium flex items-center gap-1.5 transition">
+            <span>⬇</span>
+            <span id="exportLabel">WebM Eksport</span>
+          </button>
+        </div>
+
       </div>
     </div>
   </div>
 
-  <script>
-    (() => {
-      const canvas = document.getElementById('stage');
-      const ctx = canvas.getContext('2d');
-      const W = 1280;
-      const H = 720;
-      const TOTAL_DURATION = 210; // 3 minutes 30 seconds
+  <!-- Custom Non-blocking Toast Message Box -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 text-slate-100 text-xs font-medium shadow-2xl"></div>
 
-      const btnPlay = document.getElementById('btn-play');
-      const btnRestart = document.getElementById('btn-restart');
-      const btnExport = document.getElementById('btn-export');
-      const btnStopExport = document.getElementById('btn-stop-export');
-      const exportBanner = document.getElementById('export-banner');
-      const exportStatusText = document.getElementById('export-status-text');
-      const scrubber = document.getElementById('scrubber');
-      const timeLabel = document.getElementById('time-label');
-      const actLabel = document.getElementById('act-label');
-      const hud = document.getElementById('hud');
+<script>
+/**
+ * "SO'NGGI ZARYAD" (THE LAST CHARGE)
+ * 3:30 (210s) 5-Act 2D Procedural Animated Short Film
+ * Pure Visual Storytelling + Synthesized Web Audio Foley & Score
+ */
+(() => {
+  'use strict';
 
-      let currentTime = 0;
-      let isPlaying = true;
-      let lastFrameTime = performance.now();
+  // =========================================================================
+  // 1. CONSTANTS & CONFIGURATION
+  // =========================================================================
+  const WIDTH = 1280;
+  const HEIGHT = 720;
+  const TOTAL_DURATION = 210; // 3 minutes 30 seconds
+  const ACT_DURATION = 42;    // 42 seconds per act (5 * 42 = 210)
 
-      // Video Export State (MediaRecorder + Canvas Stream)
-      let mediaRecorder = null;
-      let recordedChunks = [];
-      let isExporting = false;
-      let exportStartTime = 0;
-      let exportMimeType = 'video/webm';
-      let exportFileExt = 'webm';
-      let exportMessageTimer = null;
-        const s = Math.floor(sec);
-        const m = Math.floor(s / 60);
-        const r = s % 60;
-        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  const ACTS = [
+    { id: 0, start: 0,   end: 42,  title: "1-Parda: 3% Qoldi" },
+    { id: 1, start: 42,  end: 84,  title: "2-Parda: Oshxona laboratoriyasi" },
+    { id: 2, start: 84,  end: 126, title: "3-Parda: Qisqa tutashuv" },
+    { id: 3, start: 126, end: 168, title: "4-Parda: So'nggi soniyalar" },
+    { id: 4, start: 168, end: 210, title: "5-Parda: Haqiqat" }
+  ];
+
+  // =========================================================================
+  // 2. DOM ELEMENTS & CANVAS SETUP
+  // =========================================================================
+  const canvas = document.getElementById('cartoonCanvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+
+  const scrubber = document.getElementById('scrubber');
+  const currentTimeLabel = document.getElementById('currentTimeLabel');
+  const actBadge = document.getElementById('actBadge');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const playIcon = document.getElementById('playIcon');
+  const playLabel = document.getElementById('playLabel');
+  const restartBtn = document.getElementById('restartBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const muteIcon = document.getElementById('muteIcon');
+  const exportBtn = document.getElementById('exportBtn');
+  const exportLabel = document.getElementById('exportLabel');
+  const recIndicator = document.getElementById('recIndicator');
+  const recText = document.getElementById('recText');
+  const audioUnlockBanner = document.getElementById('audioUnlockBanner');
+  const toastBox = document.getElementById('toastBox');
+  const actButtons = Array.from(document.querySelectorAll('.act-btn'));
+
+  function showToast(msg) {
+    toastBox.textContent = msg;
+    toastBox.classList.remove('opacity-0', 'translate-y-2');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => {
+      toastBox.classList.add('opacity-0', 'translate-y-2');
+    }, 3200);
+  }
+
+  // =========================================================================
+  // 3. MATH & EASING UTILITIES
+  // =========================================================================
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+  const invLerp = (a, b, v) => clamp((v - a) / (b - a), 0, 1);
+  const smoothstep = (t) => {
+    t = clamp(t, 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutBack = (t) => {
+    t = clamp(t, 0, 1);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+  const easeOutElastic = (t) => {
+    t = clamp(t, 0, 1);
+    if (t === 0 || t === 1) return t;
+    return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1;
+  };
+
+  function formatTime(sec) {
+    const s = Math.floor(clamp(sec, 0, TOTAL_DURATION));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+  }
+
+  // =========================================================================
+  // 4. WEB AUDIO API SYNTHESIZED SOUND ENGINE (FOLEY + ADAPTIVE SCORE)
+  // =========================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.musicGain = null;
+      this.sfxGain = null;
+      this.destStream = null;
+      this.muted = false;
+      this.initialized = false;
+      this.lastBeatIndex = -1;
+      this.triggeredEvents = new Set();
+    }
+
+    init() {
+      if (this.initialized) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.65;
+
+        this.musicGain = this.ctx.createGain();
+        this.musicGain.gain.value = 0.22;
+
+        this.sfxGain = this.ctx.createGain();
+        this.sfxGain.gain.value = 0.55;
+
+        this.musicGain.connect(this.masterGain);
+        this.sfxGain.connect(this.masterGain);
+        this.masterGain.connect(this.ctx.destination);
+
+        // Stream destination for WebM video export
+        if (this.ctx.createMediaStreamDestination) {
+          this.destStream = this.ctx.createMediaStreamDestination();
+          this.masterGain.connect(this.destStream);
+        }
+
+        this.initialized = true;
+      } catch (e) {
+        console.warn('Web Audio init failed:', e);
       }
+    }
 
-      // ==========================================================
-      // 2. EXPRESSIVE CHARACTER & WORLD RENDERERS
-      // ==========================================================
-      function drawCloud(x, y, scale, speedT) {
-        const cx = ((x + speedT * 18) % (W + 260)) - 130;
-        ctx.save();
-        ctx.translate(cx, y);
-        ctx.scale(scale, scale);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.beginPath();
-        ctx.arc(0, 0, 34, 0, Math.PI * 2);
-        ctx.arc(32, -10, 42, 0, Math.PI * 2);
-        ctx.arc(70, -2, 36, 0, Math.PI * 2);
-        ctx.arc(98, 10, 26, 0, Math.PI * 2);
-        ctx.arc(-28, 10, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+    resume() {
+      if (!this.initialized) this.init();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().then(() => {
+          audioUnlockBanner.classList.add('hidden');
+          audioUnlockBanner.classList.remove('flex');
+        }).catch(() => {});
       }
-
-      function drawTree(x, y, scale, sway) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(scale, scale);
-        // Trunk
-        ctx.fillStyle = '#5c3a21';
-        ctx.beginPath();
-        ctx.roundRect(-14, -95, 28, 100, 6);
-        ctx.fill();
-        // Foliage layers with wind sway
-        ctx.rotate(sway * 0.04);
-        const greens = ['#2d6a4f', '#40916c', '#52b788'];
-        greens.forEach((col, i) => {
-          ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.arc(0, -110 - i * 34, 56 - i * 9, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.restore();
+      if (this.ctx && this.ctx.state === 'running') {
+        audioUnlockBanner.classList.add('hidden');
+        audioUnlockBanner.classList.remove('flex');
       }
+    }
 
-      function drawButterfly(x, y, t, color) {
-        const flap = Math.sin(t * 16) * 0.85;
-        const bx = x + Math.sin(t * 1.4) * 35;
-        const by = y + Math.cos(t * 2.1) * 18;
-        ctx.save();
-        ctx.translate(bx, by);
-        ctx.rotate(Math.sin(t * 2) * 0.25);
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.ellipse(-6, 0, 8, 5 * Math.abs(flap) + 2, -0.4, 0, Math.PI * 2);
-        ctx.ellipse(6, 0, 8, 5 * Math.abs(flap) + 2, 0.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+    setMuted(m) {
+      this.muted = m;
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setTargetAtTime(m ? 0 : 0.65, this.ctx.currentTime, 0.04);
       }
+    }
 
-      // Expressive Bunny with Squash & Stretch, Ear Follow-Through, Blinking & Sweat Drops
-      function drawBunny(opts) {
-        const {
-          x, y, scale = 1, facing = 1, furColor = '#ffffff', earInner = '#ffb5c2',
-          shirtColor = '#4ea8de', mood = 'happy', runCycle = 0, bounce = 0, windForce = 0, t = 0
-        } = opts;
+    resetTriggers() {
+      this.triggeredEvents.clear();
+      this.lastBeatIndex = -1;
+    }
 
-        const stride = Math.sin(runCycle);
-        const hopY = Math.abs(stride) * bounce;
-        const stretchY = 1 + (hopY / 28) * 0.16 - (bounce > 0 && hopY < 3 ? 0.1 : 0);
-        const squashX = 1 / Math.sqrt(stretchY);
+    triggerOnce(key, fn) {
+      if (this.triggeredEvents.has(key)) return;
+      this.triggeredEvents.add(key);
+      fn();
+    }
 
-        const blinkPhase = (t * 0.7 + x * 0.01) % 3.4;
-        const isBlinking = blinkPhase > 3.25;
+    // Play procedural background score pulse based on current act & tempo
+    updateMusic(t, isPlaying) {
+      if (!this.initialized || !this.ctx || this.ctx.state !== 'running' || !isPlaying || this.muted) return;
 
-        ctx.save();
-        ctx.translate(x, y - hopY);
+      const act = Math.min(4, Math.floor(t / ACT_DURATION));
+      // Tempo increases during tense acts (Act 3 & 4), relaxes in Act 5
+      const tempos = [110, 128, 145, 168, 86];
+      const bpm = tempos[act];
+      const beatDur = 60 / bpm;
+      const beatIdx = Math.floor(t / beatDur);
 
-        // Ground shadow
-        ctx.save();
-        ctx.translate(0, hopY);
-        ctx.scale(1 - hopY / 90, 1);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-        ctx.beginPath();
-        ctx.ellipse(0, 4, 30 * scale, 9 * scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.scale(facing * scale * squashX, scale * stretchY);
-
-        // Fluffy cotton tail
-        const tailWag = Math.sin(runCycle * 2) * 4;
-        ctx.fillStyle = furColor;
-        ctx.beginPath();
-        ctx.arc(-24, -22 + tailWag, 11, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Back leg
-        ctx.save();
-        ctx.translate(-8, -10);
-        ctx.rotate(-stride * 0.55);
-        ctx.fillStyle = furColor;
-        ctx.beginPath();
-        ctx.ellipse(4, 12, 13, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Body / Overalls
-        ctx.fillStyle = shirtColor;
-        ctx.beginPath();
-        ctx.ellipse(0, -28, 22, 26, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffd166';
-        ctx.beginPath();
-        ctx.arc(8, -32, 3, 0, Math.PI * 2);
-        ctx.arc(-4, -32, 3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Front leg
-        ctx.save();
-        ctx.translate(8, -10);
-        ctx.rotate(stride * 0.55);
-        ctx.fillStyle = furColor;
-        ctx.beginPath();
-        ctx.ellipse(5, 12, 13, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Head
-        ctx.save();
-        ctx.translate(2, -62);
-        const headTilt = mood === 'scared' ? -0.14 : (mood === 'cheer' ? Math.sin(t * 10) * 0.12 : stride * 0.06);
-        ctx.rotate(headTilt);
-
-        // Long Bunny Ears
-        const earBend = -0.18 - Math.abs(stride) * 0.28 - windForce * 0.55 + Math.sin(t * 5) * 0.05;
-        [-6, 6].forEach((ex, idx) => {
-          ctx.save();
-          ctx.translate(ex, -18);
-          ctx.rotate(earBend + idx * 0.12);
-          ctx.fillStyle = furColor;
-          ctx.beginPath();
-          ctx.ellipse(0, -24, 8, 26, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = earInner;
-          ctx.beginPath();
-          ctx.ellipse(0, -24, 4, 19, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        // Head sphere
-        ctx.fillStyle = furColor;
-        ctx.beginPath();
-        ctx.arc(0, 0, 23, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Rosy cheeks
-        ctx.fillStyle = 'rgba(255, 117, 143, 0.45)';
-        ctx.beginPath();
-        ctx.ellipse(11, 6, 6, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Eyes
-        if (isBlinking) {
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(6, -4);
-          ctx.lineTo(14, -4);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = '#1e293b';
-          const eyeR = mood === 'scared' ? 5.2 : 4.2;
-          ctx.beginPath();
-          ctx.arc(10, -4, eyeR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#fff';
-          ctx.beginPath();
-          ctx.arc(11.5, -5.5, 1.7, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Expressive eyebrow
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        if (mood === 'scared') {
-          ctx.moveTo(5, -13);
-          ctx.lineTo(14, -9);
-        } else {
-          ctx.moveTo(5, -10);
-          ctx.lineTo(14, -12);
-        }
-        ctx.stroke();
-
-        // Pink nose
-        ctx.fillStyle = '#ff758f';
-        ctx.beginPath();
-        ctx.ellipse(21, 1, 4, 3, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Mouth & Bunny Buck Teeth
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 2;
-        if (mood === 'scared') {
-          ctx.fillStyle = '#991b1b';
-          ctx.beginPath();
-          ctx.ellipse(17, 10, 5, 6, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.arc(16, 7, 5, 0.1, Math.PI * 0.85);
-          ctx.stroke();
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(15, 7, 4, 4);
-        }
-
-        // Cartoon Sweat Drops when scared
-        if (mood === 'scared') {
-          const dropY = ((t * 45) % 18);
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath();
-          ctx.arc(-14, -10 + dropY, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.restore(); // end head
-
-        // Waving / Running Arm
-        ctx.save();
-        ctx.translate(4, -36);
-        const armAngle = mood === 'cheer' ? -2.3 + Math.sin(t * 14) * 0.45 : -stride * 0.65;
-        ctx.rotate(armAngle);
-        ctx.fillStyle = furColor;
-        ctx.beginPath();
-        ctx.ellipse(11, 0, 12, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.restore();
+      if (beatIdx !== this.lastBeatIndex) {
+        this.lastBeatIndex = beatIdx;
+        this.playScoreNote(act, beatIdx, beatDur);
       }
+    }
 
-      // Expressive Giant Brown Bear
-      function drawBear(opts) {
-        const {
-          x, y, scale = 1, facing = 1, mood = 'prowl', walkCycle = 0,
-          puffAmount = 0, spinAngle = 0, t = 0
-        } = opts;
+    playScoreNote(act, beatIdx, dur) {
+      const now = this.ctx.currentTime;
+      // Pentatonic / playful scales per act
+      const scales = [
+        [261.63, 293.66, 329.63, 392.00, 440.00], // Act 1: Curious C major pentatonic
+        [293.66, 349.23, 392.00, 440.00, 523.25], // Act 2: Busy D minor / quirky workshop
+        [220.00, 261.63, 311.13, 329.63, 415.30], // Act 3: Tense diminished / electric
+        [329.63, 392.00, 440.00, 493.88, 587.33], // Act 4: Urgent high energy chase
+        [261.63, 329.63, 392.00, 493.88, 523.25]  // Act 5: Warm lullaby Cmaj7
+      ];
+      const scale = scales[act];
+      const pattern = [0, 2, 1, 3, 2, 4, 1, 0];
+      const noteFreq = scale[pattern[beatIdx % pattern.length]];
 
-        const stomp = Math.abs(Math.sin(walkCycle));
-        const blinkPhase = (t * 0.55) % 4.1;
-        const isBlinking = blinkPhase > 3.92;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
 
-        ctx.save();
-        ctx.translate(x, y - stomp * 8);
+      osc.type = act === 4 ? 'sine' : (act === 2 ? 'sawtooth' : 'triangle');
+      osc.frequency.setValueAtTime(noteFreq, now);
 
-        // Shadow
-        ctx.save();
-        ctx.translate(0, stomp * 8);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-        ctx.beginPath();
-        ctx.ellipse(0, 6, 62 * scale, 16 * scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      const vol = act === 4 ? 0.14 : 0.09;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.85);
 
-        ctx.rotate(spinAngle);
-        const chestScaleX = 1 + puffAmount * 0.22;
-        const chestScaleY = 1 + puffAmount * 0.14;
-        ctx.scale(facing * scale * chestScaleX, scale * chestScaleY);
+      osc.connect(gain);
+      gain.connect(this.musicGain);
+      osc.start(now);
+      osc.stop(now + dur * 0.9);
 
-        // Heavy Legs
-        const legSwing = Math.sin(walkCycle) * 0.4;
-        [-22, 18].forEach((lx, idx) => {
-          ctx.save();
-          ctx.translate(lx, -28);
-          ctx.rotate(idx === 0 ? -legSwing : legSwing);
-          ctx.fillStyle = '#4a2c18';
-          ctx.beginPath();
-          ctx.roundRect(-14, 0, 28, 36, 12);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        // Massive Bear Torso
-        ctx.fillStyle = '#5c3820';
-        ctx.beginPath();
-        ctx.ellipse(0, -76, 54, 62, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Lighter Tan Belly Patch
-        ctx.fillStyle = '#a47148';
-        ctx.beginPath();
-        ctx.ellipse(14, -74, 32, 44, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Bear Head
-        ctx.save();
-        ctx.translate(22, -142);
-        ctx.rotate(mood === 'blow' ? 0.18 : Math.sin(walkCycle) * 0.05);
-
-        // Round Bear Ears
-        [[-16, -28], [14, -30]].forEach(([ex, ey]) => {
-          ctx.fillStyle = '#4a2c18';
-          ctx.beginPath();
-          ctx.arc(ex, ey, 14, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#a47148';
-          ctx.beginPath();
-          ctx.arc(ex, ey, 7, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Head base
-        ctx.fillStyle = puffAmount > 0.7 ? '#8c2f1b' : '#5c3820';
-        ctx.beginPath();
-        ctx.arc(0, 0, 38, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Muzzle & Puffing Cheeks
-        const cheekR = 18 + puffAmount * 14;
-        ctx.fillStyle = '#bc8a5f';
-        ctx.beginPath();
-        ctx.ellipse(24, 8, cheekR, 16 + puffAmount * 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Big Black Bear Nose
-        ctx.fillStyle = '#1a110b';
-        ctx.beginPath();
-        ctx.ellipse(38 + puffAmount * 6, 1, 9, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Eyes
-        if (mood === 'dizzy') {
-          ctx.strokeStyle = '#fff';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(14, -10, 7, 0, Math.PI * 1.5);
-          ctx.stroke();
-        } else if (isBlinking) {
-          ctx.strokeStyle = '#1a110b';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(8, -10);
-          ctx.lineTo(20, -10);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = '#fff';
-          ctx.beginPath();
-          ctx.arc(15, -10, 6.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#111';
-          ctx.beginPath();
-          ctx.arc(17, -10, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Thick Angry Eyebrow
-        ctx.strokeStyle = '#2b170a';
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.moveTo(6, -20);
-        ctx.lineTo(24, -14);
-        ctx.stroke();
-
-        // Mouth
-        if (mood === 'blow') {
-          ctx.fillStyle = '#2b170a';
-          ctx.beginPath();
-          ctx.arc(34, 14, 7, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (mood === 'shocked') {
-          ctx.fillStyle = '#7f1d1d';
-          ctx.beginPath();
-          ctx.ellipse(28, 15, 11, 13, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.restore(); // end bear head
-
-        // Muscular Bear Arm
-        ctx.save();
-        ctx.translate(6, -96);
-        ctx.rotate(mood === 'blow' ? -0.45 : -legSwing * 0.8);
-        ctx.fillStyle = '#4a2c18';
-        ctx.beginPath();
-        ctx.roundRect(-10, 0, 22, 48, 11);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.restore();
+      // Subtle bass pulse on downbeats
+      if (beatIdx % 2 === 0) {
+        const bass = this.ctx.createOscillator();
+        const bGain = this.ctx.createGain();
+        bass.type = 'sine';
+        bass.frequency.setValueAtTime(noteFreq * 0.5, now);
+        bGain.gain.setValueAtTime(0.0001, now);
+        bGain.gain.linearRampToValueAtTime(0.12, now + 0.015);
+        bGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.9);
+        bass.connect(bGain);
+        bGain.connect(this.musicGain);
+        bass.start(now);
+        bass.stop(now + dur * 0.95);
       }
+    }
 
-      // ==========================================================
-      // 3. HOUSES & SPECIAL EFFECTS RENDERERS
-      // ==========================================================
-      function drawStrawHouse(x, y, buildP, collapseP, shake) {
-        if (collapseP >= 1) return;
-        ctx.save();
-        ctx.translate(x + shake, y);
-        const sc = smoothstep(0, 1, buildP);
-        ctx.scale(sc, sc);
-        ctx.globalAlpha = 1 - collapseP;
-        ctx.translate(collapseP * 280, -collapseP * 140);
-        ctx.rotate(collapseP * 1.4);
+    // Foley Sound Effects
+    playBeep(freq = 880, duration = 0.14, type = 'sine', slideTo = null) {
+      if (!this.initialized || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.28, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
 
-        ctx.fillStyle = '#f4a261';
-        ctx.beginPath();
-        ctx.roundRect(-62, -105, 124, 105, 8);
-        ctx.fill();
+    playDoorSlam() {
+      if (!this.initialized || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.25);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    }
 
-        ctx.strokeStyle = '#e9c46a';
-        ctx.lineWidth = 3;
-        for (let i = -50; i <= 50; i += 14) {
-          ctx.beginPath();
-          ctx.moveTo(i, -100);
-          ctx.lineTo(i + 4, -5);
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = '#e9c46a';
-        ctx.beginPath();
-        ctx.moveTo(-78, -102);
-        ctx.lineTo(0, -172);
-        ctx.lineTo(78, -102);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#8d5524';
-        ctx.beginPath();
-        ctx.roundRect(-18, -56, 36, 56, [18, 18, 0, 0]);
-        ctx.fill();
-
-        ctx.restore();
+    playRobotChirp(mood = 'happy') {
+      if (!this.initialized || this.ctx.state !== 'running') return;
+      if (mood === 'panic') {
+        this.playBeep(620, 0.09, 'square', 980);
+        setTimeout(() => this.playBeep(980, 0.12, 'square', 520), 95);
+      } else if (mood === 'idea') {
+        this.playBeep(523, 0.08, 'sine', 784);
+        setTimeout(() => this.playBeep(1046, 0.18, 'sine', 1174), 85);
+      } else if (mood === 'sad') {
+        this.playBeep(440, 0.22, 'triangle', 260);
+      } else {
+        this.playBeep(587, 0.09, 'sine', 880);
+        setTimeout(() => this.playBeep(880, 0.14, 'sine', 1046), 90);
       }
+    }
 
-      function drawWoodHouse(x, y, buildP, collapseP, shake) {
-        if (collapseP >= 1) return;
-        ctx.save();
-        ctx.translate(x + shake, y);
-        const sc = smoothstep(0, 1, buildP);
-        ctx.scale(sc, sc);
-        ctx.globalAlpha = 1 - collapseP;
-        ctx.translate(collapseP * 240, -collapseP * 90);
-        ctx.rotate(collapseP * 1.1);
-
-        ctx.fillStyle = '#9c6644';
-        ctx.beginPath();
-        ctx.roundRect(-72, -120, 144, 120, 6);
-        ctx.fill();
-
-        ctx.strokeStyle = '#7f5539';
-        ctx.lineWidth = 3;
-        for (let py = -100; py < 0; py += 20) {
-          ctx.beginPath();
-          ctx.moveTo(-70, py);
-          ctx.lineTo(70, py);
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = '#6f4518';
-        ctx.beginPath();
-        ctx.moveTo(-88, -118);
-        ctx.lineTo(0, -192);
-        ctx.lineTo(88, -118);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(-52, -84, 26, 26);
-        ctx.fillStyle = '#582f0e';
-        ctx.beginPath();
-        ctx.roundRect(-14, -64, 38, 64, [16, 16, 0, 0]);
-        ctx.fill();
-
-        ctx.restore();
+    playZap() {
+      if (!this.initialized || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const bufferSize = this.ctx.sampleRate * 0.28;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
       }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
 
-      function drawBrickHouse(x, y, buildP, shake, fireActive, t) {
-        ctx.save();
-        ctx.translate(x + shake * 0.35, y);
-        const sc = smoothstep(0, 1, buildP);
-        ctx.scale(sc, sc);
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.Q.value = 3;
 
-        // Chimney
-        ctx.fillStyle = '#9b2226';
-        ctx.fillRect(36, -236, 32, 68);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
 
-        // Rising smoke / steam puffs from chimney
-        for (let i = 0; i < 4; i++) {
-          const p = ((t * (fireActive ? 1.5 : 0.6) + i * 0.25) % 1);
-          ctx.fillStyle = fireActive
-            ? `rgba(255, 255, 255, ${(1 - p) * 0.85})`
-            : `rgba(235, 240, 245, ${(1 - p) * 0.45})`;
-          ctx.beginPath();
-          ctx.arc(52 + Math.sin(p * 6 + i) * 14, -242 - p * 85, 10 + p * 18, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfxGain);
+      noise.start(now);
+    }
 
-        // Solid Red Brick Walls
-        ctx.fillStyle = '#bc4749';
-        ctx.beginPath();
-        ctx.roundRect(-86, -142, 172, 142, 6);
-        ctx.fill();
+    playMeow() {
+      if (!this.initialized || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(480, now);
+      osc.frequency.linearRampToValueAtTime(740, now + 0.16);
+      osc.frequency.exponentialRampToValueAtTime(410, now + 0.45);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.28, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+  }
 
-        // Brick pattern accents
-        ctx.fillStyle = '#a4383a';
-        for (let row = 0; row < 5; row++) {
-          for (let col = 0; col < 4; col++) {
-            const bx = -74 + col * 40 + (row % 2) * 14;
-            const by = -130 + row * 26;
-            ctx.fillRect(bx, by, 24, 11);
-          }
-        }
+  const sound = new SoundEngine();
 
-        // Slate Roof
-        ctx.fillStyle = '#334155';
-        ctx.beginPath();
-        ctx.moveTo(-104, -140);
-        ctx.lineTo(0, -222);
-        ctx.lineTo(104, -140);
-        ctx.closePath();
-        ctx.fill();
+  // =========================================================================
+  // 5. PARTICLE & VISUAL FX SYSTEM (SPARKS, SMOKE, DUST, SWEAT, NOTES)
+  // =========================================================================
+  const particles = [];
 
-        // Glowing warm windows
-        ctx.fillStyle = fireActive ? '#fb923c' : '#fde047';
-        ctx.beginPath();
-        ctx.roundRect(-64, -98, 32, 32, 5);
-        ctx.roundRect(32, -98, 32, 32, 5);
-        ctx.fill();
+  function spawnParticle(opts) {
+    particles.push({
+      x: opts.x || 0,
+      y: opts.y || 0,
+      vx: opts.vx || 0,
+      vy: opts.vy || 0,
+      size: opts.size || 4,
+      color: opts.color || '#38bdf8',
+      alpha: opts.alpha !== undefined ? opts.alpha : 1,
+      life: 0,
+      maxLife: opts.maxLife || 0.8,
+      type: opts.type || 'spark', // 'spark' | 'smoke' | 'sweat' | 'heart' | 'zzz'
+      gravity: opts.gravity !== undefined ? opts.gravity : 240
+    });
+  }
 
-        // Reinforced Oak Door
-        ctx.fillStyle = '#432818';
-        ctx.beginPath();
-        ctx.roundRect(-20, -74, 40, 74, [20, 20, 0, 0]);
-        ctx.fill();
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath();
-        ctx.arc(12, -36, 4, 0, Math.PI * 2);
-        ctx.fill();
+  function spawnSparkBurst(x, y, count = 14, color = '#fde047') {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 90 + Math.random() * 240;
+      spawnParticle({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 60,
+        size: 2.5 + Math.random() * 3.5,
+        color,
+        maxLife: 0.35 + Math.random() * 0.35,
+        type: 'spark',
+        gravity: 380
+      });
+    }
+  }
 
-        ctx.restore();
+  function spawnSmokePuff(x, y, count = 6) {
+    for (let i = 0; i < count; i++) {
+      spawnParticle({
+        x: x + (Math.random() - 0.5) * 24,
+        y: y + (Math.random() - 0.5) * 16,
+        vx: (Math.random() - 0.5) * 35,
+        vy: -35 - Math.random() * 45,
+        size: 10 + Math.random() * 14,
+        color: '#94a3b8',
+        alpha: 0.65,
+        maxLife: 0.9 + Math.random() * 0.7,
+        type: 'smoke',
+        gravity: -15
+      });
+    }
+  }
+
+  function updateParticles(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        particles.splice(i, 1);
+        continue;
       }
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+  }
 
-      function drawWindStream(x, y, intensity, t) {
-        if (intensity <= 0.02) return;
-        ctx.save();
-        ctx.strokeStyle = `rgba(255, 255, 255, ${0.65 * intensity})`;
-        ctx.lineWidth = 4;
+  function renderParticles(ctx) {
+    for (const p of particles) {
+      const progress = p.life / p.maxLife;
+      const alpha = p.alpha * (1 - progress);
+      ctx.save();
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      if (p.type === 'spark') {
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (1 - progress * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === 'smoke') {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (0.7 + progress * 0.9), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === 'sweat') {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === 'zzz') {
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = `bold ${Math.round(14 + progress * 10)}px Inter, sans-serif`;
+        ctx.fillText('Z', p.x, p.y);
+      }
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // 6. DRAWING HELPERS (ROUNDED RECTS, VOLT ROBOT, SMARTPHONE, PROPS, SETS)
+  // =========================================================================
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  /**
+   * Draws our protagonist "Volt" — an expressive compact household helper robot
+   * Supports squash/stretch, head tilt, articulated arms, wheels, goggles, soot/frizz, and LED eyes.
+   */
+  function drawVolt(ctx, opts) {
+    const {
+      x = 400,
+      y = 480,
+      scaleX = 1,
+      scaleY = 1,
+      facing = 1, // 1 right, -1 left
+      headTilt = 0,
+      eyeMood = 'normal', // 'normal' | 'wide' | 'squint' | 'dizzy' | 'happy' | 'sleep' | 'deadpan'
+      leftArmAngle = 0.2,
+      rightArmAngle = -0.2,
+      wheelSpin = 0,
+      goggles = false,
+      soot = 0, // 0 to 1
+      sweat = false,
+      antennaGlow = '#38bdf8',
+      time = 0
+    } = opts;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scaleX * facing, scaleY);
+
+    // Ground soft shadow
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 62, 46, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Motorized single-wheel base / tracks
+    ctx.save();
+    ctx.translate(0, 44);
+    ctx.fillStyle = '#1e293b';
+    roundRect(ctx, -28, -12, 56, 28, 14);
+    ctx.fill();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Wheel treads spinning
+    ctx.fillStyle = '#64748b';
+    for (let i = -2; i <= 2; i++) {
+      const tx = ((i * 11 + wheelSpin * 25) % 44) - 22;
+      roundRect(ctx, tx - 2, -6, 4, 16, 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Back Arm (Left arm in local space)
+    ctx.save();
+    ctx.translate(-34, 4);
+    ctx.rotate(leftArmAngle);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-14, 24);
+    ctx.stroke();
+    // Pincer claw
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.arc(-14, 27, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Main Torso (Cream/White ceramic shell with warm metallic trim)
+    const bodyGrad = ctx.createLinearGradient(-40, -25, 40, 35);
+    bodyGrad.addColorStop(0, '#f8fafc');
+    bodyGrad.addColorStop(0.6, '#e2e8f0');
+    bodyGrad.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = bodyGrad;
+    roundRect(ctx, -38, -22, 76, 54, 24);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Chest battery heart indicator on Volt
+    ctx.fillStyle = '#0f172a';
+    roundRect(ctx, -18, -4, 36, 16, 6);
+    ctx.fill();
+    ctx.fillStyle = eyeMood === 'dizzy' ? '#f59e0b' : '#38bdf8';
+    roundRect(ctx, -14, 0, 20, 8, 3);
+    ctx.fill();
+
+    // Soot marks on body (Act 3)
+    if (soot > 0) {
+      ctx.fillStyle = `rgba(15, 23, 42, ${soot * 0.55})`;
+      ctx.beginPath();
+      ctx.arc(16, 12, 13, 0, Math.PI * 2);
+      ctx.arc(-20, -6, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Head Group (articulated tilt)
+    ctx.save();
+    ctx.translate(0, -26);
+    ctx.rotate(headTilt);
+
+    // Antenna
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, -52);
+    ctx.lineTo(soot > 0.3 ? 12 : 0, -72);
+    ctx.stroke();
+
+    ctx.fillStyle = antennaGlow;
+    ctx.shadowColor = antennaGlow;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(soot > 0.3 ? 12 : 0, -75, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Head Shell
+    const headGrad = ctx.createLinearGradient(-46, -54, 46, 0);
+    headGrad.addColorStop(0, '#ffffff');
+    headGrad.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = headGrad;
+    roundRect(ctx, -46, -54, 92, 54, 24);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Ear pods
+    ctx.fillStyle = '#38bdf8';
+    roundRect(ctx, -52, -36, 7, 20, 3.5);
+    roundRect(ctx, 45, -36, 7, 20, 3.5);
+    ctx.fill();
+
+    // Dark Visor Screen
+    ctx.fillStyle = '#090d16';
+    roundRect(ctx, -37, -45, 74, 36, 15);
+    ctx.fill();
+
+    // Soot smudge on head
+    if (soot > 0) {
+      ctx.fillStyle = `rgba(15, 23, 42, ${soot * 0.65})`;
+      ctx.beginPath();
+      ctx.arc(-22, -46, 12, 0, Math.PI * 2);
+      ctx.arc(28, -42, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Expressive LED Eyes
+    const blink = (Math.sin(time * 2.3) > 0.985 && eyeMood === 'normal');
+    ctx.fillStyle = eyeMood === 'wide' ? '#fb7185' : (eyeMood === 'dizzy' ? '#fbbf24' : '#38bdf8');
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.shadowColor = ctx.fillStyle;
+    ctx.shadowBlur = 8;
+
+    const drawSingleEye = (ex) => {
+      ctx.save();
+      ctx.translate(ex, -27);
+      if (blink || eyeMood === 'sleep') {
+        ctx.lineWidth = 3.5;
         ctx.lineCap = 'round';
-        for (let i = 0; i < 9; i++) {
-          const offset = ((t * 520 + i * 75) % 340);
-          const wy = y - 45 + (i - 4) * 16 + Math.sin(t * 12 + i) * 6;
-          ctx.beginPath();
-          ctx.moveTo(x + offset, wy);
-          ctx.lineTo(x + offset + 65 * intensity, wy);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // ==========================================================
-      // 4. MAIN SCENE CHOREOGRAPHY (0s TO 210s)
-      // ==========================================================
-      function renderScene(t) {
-        ctx.save();
-        ctx.scale(canvas.width / W, canvas.height / H);
-
-        if (t < 25) actLabel.textContent = 'ACT 1 • BUILDING THE THREE HOUSES';
-        else if (t < 75) actLabel.textContent = 'ACT 2 • THE STRAW HOUSE HURRICANE';
-        else if (t < 118) actLabel.textContent = 'ACT 3 • THE WOODEN CABIN SHOWDOWN';
-        else if (t < 180) actLabel.textContent = 'ACT 4 • THE BRICK FORTRESS & CHIMNEY TRAP';
-        else actLabel.textContent = 'ACT 5 • SPLASH & HAPPY ENDING';
-
-        let camZoom = 1.0;
-        let camFocusX = W * 0.5;
-        let camFocusY = H * 0.55;
-        let screenShakeX = 0;
-        let screenShakeY = 0;
-
-        const strawBlow = smoothstep(54, 57, t) * (1 - smoothstep(61, 63, t));
-        const woodBlow1 = smoothstep(81, 83, t) * (1 - smoothstep(86, 88, t));
-        const woodBlow2 = smoothstep(93, 96, t) * (1 - smoothstep(100, 102, t));
-        const brickBlow = smoothstep(123, 126, t) * (1 - smoothstep(131, 133, t));
-
-        const totalShake = strawBlow * 9 + woodBlow1 * 6 + woodBlow2 * 14 + brickBlow * 7;
-        if (totalShake > 0.1) {
-          screenShakeX = (Math.random() - 0.5) * totalShake;
-          screenShakeY = (Math.random() - 0.5) * totalShake;
-        }
-
-        if (t >= 148 && t < 179) {
-          camZoom = lerp(1.0, 1.16, smoothstep(148, 152, t) * (1 - smoothstep(176, 179, t)));
-          camFocusX = 960;
-          camFocusY = 420;
-        }
-
-        ctx.save();
-        ctx.translate(W * 0.5 + screenShakeX, H * 0.5 + screenShakeY);
-        ctx.scale(camZoom, camZoom);
-        ctx.translate(-camFocusX, -camFocusY);
-
-        // Sky Gradient
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
-        if (t > 188) {
-          skyGrad.addColorStop(0, '#38bdf8');
-          skyGrad.addColorStop(0.65, '#bae6fd');
-          skyGrad.addColorStop(1, '#fef08a');
-        } else {
-          skyGrad.addColorStop(0, '#4cc9f0');
-          skyGrad.addColorStop(0.65, '#bde0fe');
-          skyGrad.addColorStop(1, '#e0fbfc');
-        }
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(-100, -100, W + 200, H + 200);
-
-        // Smiling Sun
-        ctx.fillStyle = '#ffd166';
         ctx.beginPath();
-        ctx.arc(1120, 110, 54 + Math.sin(t * 2) * 2, 0, Math.PI * 2);
+        ctx.arc(0, -2, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      } else if (eyeMood === 'happy') {
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 3, 8, 1.15 * Math.PI, 1.85 * Math.PI);
+        ctx.stroke();
+      } else if (eyeMood === 'wide') {
+        ctx.beginPath();
+        ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
         ctx.fill();
-
-        // Parallax Clouds
-        drawCloud(160, 115, 0.95, t);
-        drawCloud(560, 88, 1.15, t * 0.8);
-        drawCloud(920, 145, 0.85, t * 1.1);
-
-        // Distant Rolling Hills
-        ctx.fillStyle = '#74c69d';
+        ctx.fillStyle = '#090d16';
         ctx.beginPath();
-        ctx.moveTo(-100, 560);
-        ctx.quadraticCurveTo(320, 410, 740, 540);
-        ctx.quadraticCurveTo(1060, 420, 1380, 550);
-        ctx.lineTo(1380, 740);
-        ctx.lineTo(-100, 740);
+        ctx.arc(2, -1, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (eyeMood === 'squint') {
+        roundRect(ctx, -10, -4, 20, 7, 3.5);
+        ctx.fill();
+      } else if (eyeMood === 'deadpan') {
+        roundRect(ctx, -10, -3, 20, 5, 2.5);
+        ctx.fill();
+      } else if (eyeMood === 'dizzy') {
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let a = 0; a < Math.PI * 3.5; a += 0.35) {
+          const r = a * 0.9;
+          const sx = Math.cos(a + time * 8) * r;
+          const sy = Math.sin(a + time * 8) * r;
+          if (a === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      } else {
+        // Normal friendly glowing eyes
+        roundRect(ctx, -8, -8, 16, 16, 7);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-2.5, -3, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    drawSingleEye(-16);
+    drawSingleEye(16);
+    ctx.shadowBlur = 0;
+
+    // Optional Safety Goggles (Act 2 & 3)
+    if (goggles) {
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3.5;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      roundRect(ctx, -39, -43, 35, 26, 9);
+      ctx.fill();
+      ctx.stroke();
+      roundRect(ctx, 4, -43, 35, 26, 9);
+      ctx.fill();
+      ctx.stroke();
+      // Nose bridge
+      ctx.beginPath();
+      ctx.moveTo(-4, -31);
+      ctx.lineTo(4, -31);
+      ctx.stroke();
+    }
+
+    // Sweat drop
+    if (sweat) {
+      const sy = -42 + ((time * 18) % 14);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(36, sy - 6);
+      ctx.quadraticCurveTo(42, sy + 2, 36, sy + 5);
+      ctx.quadraticCurveTo(30, sy + 2, 36, sy - 6);
+      ctx.fill();
+    }
+
+    ctx.restore(); // End head
+
+    // Front Arm (Right arm in local space)
+    ctx.save();
+    ctx.translate(34, 4);
+    ctx.rotate(rightArmAngle);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 8.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(16, 22);
+    ctx.stroke();
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.arc(16, 25, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  /**
+   * Draws the Smartphone on the desk + Diegetic UI Screen + Optional Close-up Overlay
+   */
+  function drawSmartphone(ctx, opts) {
+    const {
+      x = 880,
+      y = 490,
+      batteryPct = 3,
+      charging = false,
+      screenMode = 'alert', // 'alert' | 'critical' | 'charged' | 'meme' | 'off'
+      pulse = 0
+    } = opts;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Phone stand + sleek smartphone angled toward viewer
+    ctx.fillStyle = '#1e293b';
+    roundRect(ctx, -36, -68, 72, 118, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Screen Glow Aura
+    let glowColor = 'rgba(244, 63, 94, 0.38)';
+    if (screenMode === 'charged' || screenMode === 'meme') glowColor = 'rgba(52, 211, 153, 0.42)';
+    if (screenMode === 'off') glowColor = 'rgba(15, 23, 42, 0)';
+
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = 24 + Math.sin(pulse * 6) * 8;
+    ctx.fillStyle = screenMode === 'off' ? '#090d16' : '#0f172a';
+    roundRect(ctx, -30, -60, 60, 102, 8);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (screenMode !== 'off') {
+      // Battery Icon inside phone
+      const isLow = batteryPct <= 3;
+      const batColor = isLow ? '#f43f5e' : '#10b981';
+
+      ctx.strokeStyle = batColor;
+      ctx.lineWidth = 2;
+      roundRect(ctx, -18, -46, 32, 16, 3);
+      ctx.stroke();
+      ctx.fillStyle = batColor;
+      ctx.fillRect(14, -41, 3, 6);
+
+      // Fill bar
+      const fillW = Math.max(3, (28 * clamp(batteryPct, 1, 100)) / 100);
+      ctx.fillRect(-16, -44, fillW, 12);
+
+      // Percentage label (diegetic UI)
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${batteryPct}%`, 0, -14);
+
+      if (charging) {
+        // Lightning bolt
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(2, -52);
+        ctx.lineTo(-5, -38);
+        ctx.lineTo(1, -38);
+        ctx.lineTo(-3, -25);
+        ctx.lineTo(6, -40);
+        ctx.lineTo(0, -40);
         ctx.closePath();
         ctx.fill();
+      }
 
-        // Background Forest Trees
-        const windSway = strawBlow + woodBlow2 * 1.4;
-        drawTree(110, 555, 0.85, windSway);
-        drawTree(480, 548, 0.72, windSway);
-        drawTree(820, 548, 0.76, windSway);
-        drawTree(1195, 558, 0.92, windSway);
-
-        // Meadow Ground
-        const groundY = 565;
-        ctx.fillStyle = '#52b788';
-        ctx.fillRect(-100, groundY, W + 200, H - groundY + 100);
-        ctx.fillStyle = '#40916c';
-        ctx.fillRect(-100, groundY, W + 200, 14);
-
-        // Pond on the far right
-        ctx.fillStyle = '#0ea5e9';
+      // Notification badge (5 unread)
+      if (screenMode === 'alert' || screenMode === 'critical') {
+        ctx.fillStyle = '#ef4444';
         ctx.beginPath();
-        ctx.ellipse(1155, 622, 95, 28, 0, 0, Math.PI * 2);
+        ctx.arc(0, 14, 13, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#bae6fd';
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText('5', 0, 19);
+      } else if (screenMode === 'meme') {
+        // Cute Cat Icon inside screen
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(0, 16, 14, 0, Math.PI * 2);
+        ctx.fill();
+        // Cat ears
+        ctx.beginPath();
+        ctx.moveTo(-12, 6); ctx.lineTo(-8, -2); ctx.lineTo(-2, 4);
+        ctx.moveTo(12, 6); ctx.lineTo(8, -2); ctx.lineTo(2, 4);
+        ctx.fill();
+        // Cat eyes
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-5, 14, 2, 0, Math.PI * 2);
+        ctx.arc(5, 14, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
-        // Houses Progress
-        const strawBuild = smoothstep(3, 14, t);
-        const woodBuild = smoothstep(6, 18, t);
-        const brickBuild = smoothstep(8, 22, t);
+    ctx.restore();
+  }
 
-        const strawCollapse = smoothstep(56.5, 61.5, t);
-        const woodCollapse = smoothstep(95.5, 100.5, t);
+  /**
+   * Draws a Diegetic Picture-in-Picture Phone Screen Close-up when dramatic beats happen
+   */
+  function drawPhoneCloseupCard(ctx, opts) {
+    const {
+      x = 970,
+      y = 210,
+      scale = 1,
+      batteryPct = 3,
+      mode = 'notifications', // 'notifications' | 'critical' | 'charged' | 'meme_reveal'
+      time = 0
+    } = opts;
 
-        drawStrawHouse(320, groundY, strawBuild, strawCollapse, strawBlow * 12);
-        drawWoodHouse(650, groundY, woodBuild, woodCollapse, (woodBlow1 + woodBlow2) * 10);
-        drawBrickHouse(990, groundY, brickBuild, brickBlow * 8, t >= 150 && t <= 176, t);
+    if (scale <= 0.01) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
 
-        // Ambient Butterflies
-        drawButterfly(240, 410, t, '#ffbe0b');
-        drawButterfly(780, 390, t + 2, '#ff006e');
+    // Card frame
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+    ctx.strokeStyle = mode === 'charged' || mode === 'meme_reveal' ? '#10b981' : '#f43f5e';
+    ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = 25;
+    roundRect(ctx, -115, -135, 230, 270, 22);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
 
-        // ==========================================================
-        // CHARACTER POSITIONS & STATES ACROSS ALL 5 ACTS
-        // ==========================================================
-        let pip = { x: 260, y: groundY + 12, facing: 1, mood: 'happy', run: t * 8, bounce: 12, wind: 0 };
-        let clover = { x: 590, y: groundY + 14, facing: 1, mood: 'happy', run: t * 7 + 1, bounce: 10, wind: 0 };
-        let barnaby = { x: 930, y: groundY + 12, facing: 1, mood: 'happy', run: t * 6 + 2, bounce: 8, wind: 0 };
-        let bear = { x: -160, y: groundY + 18, facing: 1, mood: 'prowl', walk: t * 5, puff: 0, spin: 0, visible: false };
+    // Header Battery Bar
+    const isLow = batteryPct <= 3;
+    const col = isLow ? '#f43f5e' : '#10b981';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3;
+    roundRect(ctx, -58, -108, 108, 34, 7);
+    ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.fillRect(50, -98, 7, 14);
+    roundRect(ctx, -52, -102, Math.max(8, (96 * batteryPct) / 100), 22, 4);
+    ctx.fill();
 
-        if (t < 25) {
-          pip.x = 260 + Math.sin(t * 2.5) * 38;
-          clover.x = 590 + Math.cos(t * 2.2) * 42;
-          barnaby.x = 930 + Math.sin(t * 1.8) * 34;
-        } else if (t < 64) {
-          bear.visible = true;
-          bear.x = lerp(-140, 175, smoothstep(25, 39, t));
-          bear.walk = t < 39 ? t * 6 : 0;
-          bear.puff = smoothstep(50, 54.5, t) * (1 - smoothstep(58, 61, t));
-          bear.mood = strawBlow > 0.1 ? 'blow' : 'prowl';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${batteryPct}%`, 0, -44);
 
-          if (t < 38) {
-            pip.mood = 'scared';
-            pip.facing = -1;
-            pip.bounce = 20;
-            pip.run = t * 16;
-          } else if (t < 60) {
-            pip.x = 320;
-            pip.bounce = 0;
-            pip.mood = 'scared';
-          } else {
-            const sprintP = smoothstep(60, 64, t);
-            pip.x = lerp(320, 625, sprintP);
-            pip.facing = 1;
-            pip.mood = 'scared';
-            pip.run = t * 22;
-            pip.bounce = 24;
-            pip.wind = 1;
-          }
-          clover.facing = -1;
-          clover.mood = t > 34 ? 'scared' : 'happy';
-          barnaby.facing = -1;
-        } else if (t < 105) {
-          bear.visible = true;
-          bear.x = lerp(175, 495, smoothstep(74, 80, t));
-          bear.walk = (t >= 74 && t < 80) ? t * 6 : 0;
-          bear.puff = Math.max(
-            smoothstep(79, 81.5, t) * (1 - smoothstep(85, 87, t)) * 0.65,
-            smoothstep(89, 93.5, t) * (1 - smoothstep(98, 101, t)) * 1.0
-          );
-          bear.mood = (woodBlow1 > 0.1 || woodBlow2 > 0.1) ? 'blow' : 'prowl';
+    if (mode === 'notifications') {
+      // 3 stacked urgent-looking message bubbles with exclamation marks
+      for (let i = 0; i < 3; i++) {
+        const by = -18 + i * 44;
+        ctx.fillStyle = '#1e293b';
+        roundRect(ctx, -90, by, 180, 34, 10);
+        ctx.fill();
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(-68, by + 17, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText('!', -68, by + 22);
+        // Abstract message lines
+        ctx.fillStyle = '#94a3b8';
+        roundRect(ctx, -48, by + 10, 110 - i * 18, 6, 3);
+        ctx.fill();
+        roundRect(ctx, -48, by + 20, 75, 5, 2.5);
+        ctx.fill();
+      }
+    } else if (mode === 'critical') {
+      // Pulsing warning triangle
+      const pulse = 1 + Math.sin(time * 12) * 0.08;
+      ctx.save();
+      ctx.translate(0, 35);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.moveTo(0, -44);
+      ctx.lineTo(44, 34);
+      ctx.lineTo(-44, 34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 42px Inter, sans-serif';
+      ctx.fillText('!', 0, 22);
+      ctx.restore();
+    } else if (mode === 'meme_reveal') {
+      // Funny Cat Meme + 50% Sock Promo Icon!
+      ctx.fillStyle = '#1e293b';
+      roundRect(ctx, -92, -24, 184, 82, 12);
+      ctx.fill();
 
-          if (t < 99) {
-            pip.x = 640; pip.bounce = 0; pip.mood = 'scared';
-            clover.x = 665; clover.bounce = 0; clover.mood = 'scared';
-          } else {
-            const p = smoothstep(99, 104.5, t);
-            pip.x = lerp(635, 975, p);
-            clover.x = lerp(660, 995, p);
-            pip.facing = clover.facing = 1;
-            pip.mood = clover.mood = 'scared';
-            pip.run = clover.run = t * 24;
-            pip.bounce = clover.bounce = 26;
-            pip.wind = clover.wind = 1;
-          }
-          barnaby.x = 935;
-          barnaby.facing = -1;
-          barnaby.mood = 'cheer';
-        } else if (t < 179) {
-          pip.x = 975; clover.x = 995; barnaby.x = 1010;
-          pip.bounce = clover.bounce = barnaby.bounce = 0;
+      // Big Yellow Derpy Cat Face
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(-42, 18, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-64, 2); ctx.lineTo(-56, -14); ctx.lineTo(-45, -2);
+      ctx.moveTo(-20, 2); ctx.lineTo(-28, -14); ctx.lineTo(-39, -2);
+      ctx.fill();
+      // Derp eyes & blep tongue
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-50, 14, 3.5, 0, Math.PI * 2);
+      ctx.arc(-33, 12, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fb7185';
+      roundRect(ctx, -45, 25, 8, 10, 4);
+      ctx.fill();
 
-          bear.visible = true;
-          if (t < 135) {
-            bear.x = lerp(495, 825, smoothstep(106, 118, t));
-            bear.walk = t < 118 ? t * 6 : 0;
-            bear.puff = smoothstep(119, 123.5, t) * (1 - smoothstep(129, 132, t));
-            bear.mood = brickBlow > 0.1 ? 'blow' : 'prowl';
-          } else if (t < 166) {
-            const climbP = smoothstep(135, 146, t);
-            bear.x = lerp(825, 1036, climbP);
-            bear.y = lerp(groundY + 18, groundY - 220, climbP);
-            bear.walk = climbP < 1 ? t * 9 : 0;
-            bear.mood = 'prowl';
-          } else {
-            const launchP = smoothstep(166, 179, t);
-            bear.x = lerp(1036, 1155, launchP);
-            bear.y = (groundY - 220) - Math.sin(launchP * Math.PI) * 380 + launchP * 235;
-            bear.spin = launchP * Math.PI * 6;
-            bear.mood = 'shocked';
-          }
-        } else {
-          bear.visible = t < 194;
-          if (bear.visible) {
-            const retreatP = smoothstep(186, 194, t);
-            bear.x = lerp(1155, 1390, retreatP);
-            bear.y = groundY + 24;
-            bear.mood = 'dizzy';
-            bear.walk = retreatP > 0 ? t * 8 : 0;
-          }
+      // Heart + Paw icons
+      ctx.fillStyle = '#fb7185';
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillText('♥ +99', 36, 24);
 
-          pip.x = 840 + Math.sin(t * 4) * 14;
-          clover.x = 925 + Math.cos(t * 4) * 14;
-          barnaby.x = 1015 + Math.sin(t * 4 + 1) * 14;
-          pip.facing = clover.facing = 1;
-          barnaby.facing = -1;
-          pip.mood = clover.mood = barnaby.mood = 'cheer';
-          pip.bounce = clover.bounce = barnaby.bounce = 22;
-          pip.run = t * 11;
-          clover.run = t * 11 + 1.5;
-          barnaby.run = t * 11 + 3;
+      // Second bubble: Sock Promo "-50%"
+      ctx.fillStyle = '#1e293b';
+      roundRect(ctx, -92, 68, 184, 48, 12);
+      ctx.fill();
+      // Little Sock shape
+      ctx.fillStyle = '#38bdf8';
+      roundRect(ctx, -68, 76, 14, 26, 5);
+      roundRect(ctx, -68, 94, 24, 12, 5);
+      ctx.fill();
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.fillText('-50%', 24, 99);
+    }
+
+    ctx.restore();
+  }
+
+  /**
+   * Draws the Lemon-Potato Makeshift Battery Contraption (Acts 2 & 3)
+   */
+  function drawBioBatteryRig(ctx, x, y, wobble = 0, sparking = false, time = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(wobble);
+
+    // Wooden tray base
+    ctx.fillStyle = '#78350f';
+    roundRect(ctx, -65, 16, 130, 14, 6);
+    ctx.fill();
+
+    // Big Yellow Lemon
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.ellipse(-30, 0, 26, 19, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ca8a04';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Russet Potato
+    ctx.fillStyle = '#b45309';
+    ctx.beginPath();
+    ctx.ellipse(26, 2, 28, 18, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#78350f';
+    ctx.stroke();
+
+    // Copper coins & zinc nails jammed into them
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(-38, -24, 6, 16);
+    ctx.fillRect(18, -22, 6, 16);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(-20, -24, 5, 16);
+    ctx.fillRect(36, -22, 5, 16);
+
+    // Duct tape wrap
+    ctx.fillStyle = '#94a3b8';
+    roundRect(ctx, -12, -10, 24, 26, 3);
+    ctx.fill();
+
+    // Jumper wires
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-35, -24);
+    ctx.quadraticCurveTo(-5, -45, 21, -22);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(38, -22);
+    ctx.quadraticCurveTo(65, -36, 78, -8);
+    ctx.stroke();
+
+    if (sparking && Math.sin(time * 45) > 0) {
+      ctx.fillStyle = '#fef08a';
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 15;
+      ctx.beginPath();
+      ctx.arc(0, -32, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.restore();
+  }
+
+  /**
+   * Draws the Hamster-Wheel Dynamo + Desk Lamp Rig (Act 4)
+   */
+  function drawDynamoWheel(ctx, x, y, spinAngle = 0, glowIntensity = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Stand frame
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-55, 75);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(55, 75);
+    ctx.stroke();
+
+    // Outer Wheel Rim
+    ctx.save();
+    ctx.rotate(spinAngle);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(0, 0, 72, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Spokes / Pedals
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * 72, Math.sin(a) * 72);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Dynamo Coil Box at base
+    ctx.fillStyle = '#1e293b';
+    roundRect(ctx, -35, 58, 70, 24, 6);
+    ctx.fill();
+    ctx.fillStyle = glowIntensity > 0.2 ? '#34d399' : '#64748b';
+    roundRect(ctx, -20, 65, 40 * clamp(glowIntensity, 0.15, 1), 10, 4);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /**
+   * Draws the Dusk / Night Apartment Background & Living Room / Kitchen Sets
+   */
+  function drawApartmentScene(ctx, opts) {
+    const {
+      nightProgress = 0, // 0 = warm dusk, 1 = deep starry night
+      lightsFlicker = 1, // 1 = normal, <1 = brownout
+      toasterPop = false,
+      time = 0
+    } = opts;
+
+    // 1. Sky outside window (interpolates from dusk violet-amber to starry midnight)
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 440);
+    if (nightProgress < 0.5) {
+      skyGrad.addColorStop(0, '#1e1b4b');
+      skyGrad.addColorStop(0.65, '#4c1d95');
+      skyGrad.addColorStop(1, '#f97316');
+    } else {
+      skyGrad.addColorStop(0, '#020617');
+      skyGrad.addColorStop(0.7, '#0f172a');
+      skyGrad.addColorStop(1, '#1e293b');
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Stars (fade in as nightProgress rises)
+    if (nightProgress > 0.2) {
+      ctx.fillStyle = `rgba(248, 250, 252, ${clamp((nightProgress - 0.2) * 1.2, 0, 0.9)})`;
+      for (let i = 0; i < 28; i++) {
+        const sx = (i * 197) % WIDTH;
+        const sy = 40 + ((i * 89) % 260);
+        const r = (i % 3 === 0) ? 2 : 1.3;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Distant City Skyline silhouette outside window
+    ctx.fillStyle = '#0f172a';
+    const buildings = [
+      [120, 230, 75, 220], [205, 190, 90, 260], [310, 250, 70, 200],
+      [790, 210, 85, 240], [890, 175, 95, 275], [1000, 240, 80, 210]
+    ];
+    for (const [bx, by, bw, bh] of buildings) {
+      ctx.fillRect(bx, by, bw, bh);
+      // Warm apartment lights in city
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.45)';
+      ctx.fillRect(bx + 15, by + 25, 10, 14);
+      ctx.fillRect(bx + 40, by + 55, 10, 14);
+      ctx.fillStyle = '#0f172a';
+    }
+
+    // 2. Interior Apartment Wall (with window cutout)
+    ctx.fillStyle = '#172033';
+    // Left wall, Top header, Right wall, Bottom wall
+    ctx.fillRect(0, 0, 130, 560);
+    ctx.fillRect(0, 0, WIDTH, 85);
+    ctx.fillRect(420, 0, 340, 560);
+    ctx.fillRect(1110, 0, 170, 560);
+    ctx.fillRect(0, 410, WIDTH, 160);
+
+    // Window Frames (Left Panorama Window & Right Kitchen Window)
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 10;
+    roundRect(ctx, 130, 85, 290, 325, 8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(275, 85); ctx.lineTo(275, 410);
+    ctx.moveTo(130, 250); ctx.lineTo(420, 250);
+    ctx.stroke();
+
+    roundRect(ctx, 760, 85, 350, 325, 8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(935, 85); ctx.lineTo(935, 410);
+    ctx.stroke();
+
+    // Soft Dusk / Moonlight Beam into room
+    const beamGrad = ctx.createLinearGradient(250, 100, 500, 560);
+    beamGrad.addColorStop(0, nightProgress > 0.5 ? 'rgba(56, 189, 248, 0.08)' : 'rgba(251, 146, 60, 0.14)');
+    beamGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(130, 85);
+    ctx.lineTo(420, 85);
+    ctx.lineTo(620, 560);
+    ctx.lineTo(180, 560);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Apartment Door (Left background — where owner exits in Act 1)
+    ctx.fillStyle = '#1e293b';
+    roundRect(ctx, 28, 175, 84, 365, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // Doorknob
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(96, 365, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wall Picture Frame (center pillar)
+    ctx.fillStyle = '#0f172a';
+    roundRect(ctx, 515, 165, 140, 105, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    // Minimalist mountain art inside frame
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(530, 255); ctx.lineTo(570, 195); ctx.lineTo(610, 255);
+    ctx.fill();
+    ctx.fillStyle = '#818cf8';
+    ctx.beginPath();
+    ctx.moveTo(575, 255); ctx.lineTo(610, 208); ctx.lineTo(642, 255);
+    ctx.fill();
+
+    // 4. Floor
+    ctx.fillStyle = '#0b1120';
+    ctx.fillRect(0, 540, WIDTH, 180);
+
+    // 5. Left Kitchen Counter (Acts 2 & 3 props)
+    ctx.fillStyle = '#1e293b';
+    roundRect(ctx, 135, 445, 310, 145, 10);
+    ctx.fill();
+    // Countertop
+    ctx.fillStyle = '#334155';
+    roundRect(ctx, 128, 435, 324, 18, 6);
+    ctx.fill();
+
+    // Toaster on Kitchen Counter
+    ctx.fillStyle = '#94a3b8';
+    roundRect(ctx, 165, 392, 66, 43, 10);
+    ctx.fill();
+    // Toast slices popping up!
+    const toastOffset = toasterPop ? -22 : 0;
+    ctx.fillStyle = '#d97706';
+    roundRect(ctx, 178, 384 + toastOffset, 16, 22, 4);
+    roundRect(ctx, 200, 384 + toastOffset, 16, 22, 4);
+    ctx.fill();
+
+    // Fruit bowl on Kitchen Counter (before Act 2 grabs lemon/potato)
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.arc(360, 425, 28, 0, Math.PI);
+    ctx.fill();
+
+    // 6. Right Main Desk (Where the Smartphone sits)
+    ctx.fillStyle = '#271c19';
+    roundRect(ctx, 730, 535, 440, 22, 8);
+    ctx.fill();
+    // Desk legs
+    ctx.fillStyle = '#1c1412';
+    ctx.fillRect(760, 557, 22, 163);
+    ctx.fillRect(1115, 557, 22, 163);
+
+    // Articulated Desk Lamp on right side of desk
+    ctx.save();
+    ctx.translate(1065, 535);
+    ctx.fillStyle = '#334155';
+    roundRect(ctx, -28, -12, 56, 12, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.lineTo(26, -95);
+    ctx.lineTo(-22, -155);
+    ctx.stroke();
+    // Lamp head
+    ctx.translate(-22, -155);
+    ctx.rotate(-0.45);
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.moveTo(0, -14);
+    ctx.lineTo(-36, -24);
+    ctx.lineTo(-36, 24);
+    ctx.lineTo(0, 14);
+    ctx.closePath();
+    ctx.fill();
+
+    // Warm Lamp Cone Light
+    const lampAlpha = 0.22 * lightsFlicker;
+    const coneGrad = ctx.createLinearGradient(-36, 0, -240, 160);
+    coneGrad.addColorStop(0, `rgba(254, 240, 138, ${lampAlpha})`);
+    coneGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+    ctx.fillStyle = coneGrad;
+    ctx.beginPath();
+    ctx.moveTo(-36, -20);
+    ctx.lineTo(-260, 110);
+    ctx.lineTo(-180, 230);
+    ctx.lineTo(-36, 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Floating Ambient Dust Motes
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+    for (let i = 0; i < 16; i++) {
+      const dx = 200 + ((i * 73 + time * 14) % 880);
+      const dy = 140 + ((i * 53 + Math.sin(time + i) * 18) % 360);
+      ctx.beginPath();
+      ctx.arc(dx, dy, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Brownout dimmer overlay during Act 3 power surge
+    if (lightsFlicker < 0.95) {
+      ctx.fillStyle = `rgba(2, 6, 23, ${(1 - lightsFlicker) * 0.65})`;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+  }
+
+  /**
+   * Draws a stylized silhouette of the Hurried Owner exiting in Act 1 (0:00-0:10)
+   */
+  function drawHurriedOwner(ctx, x, opacity = 1) {
+    if (opacity <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.translate(x, 380);
+
+    // Coat & stride silhouette
+    ctx.fillStyle = '#0f172a';
+    // Head
+    ctx.beginPath();
+    ctx.arc(0, -135, 24, 0, Math.PI * 2);
+    ctx.fill();
+    // Torso leaning forward in a rush
+    ctx.beginPath();
+    ctx.moveTo(-24, -105);
+    ctx.lineTo(22, -105);
+    ctx.lineTo(34, 25);
+    ctx.lineTo(-32, 25);
+    ctx.closePath();
+    ctx.fill();
+    // Legs striding left toward door
+    ctx.lineWidth = 16;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-10, 20); ctx.lineTo(-38, 150);
+    ctx.moveTo(12, 20); ctx.lineTo(36, 145);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 7. MASTER 5-ACT CHOREOGRAPHY & STATE EVALUATOR (0s to 210s)
+  // =========================================================================
+  function getSceneState(t) {
+    const state = {
+      camX: WIDTH / 2,
+      camY: HEIGHT / 2,
+      camZoom: 1,
+      camShake: 0,
+      nightProgress: 0,
+      lightsFlicker: 1,
+      toasterPop: false,
+      ownerX: -200,
+      ownerOpacity: 0,
+      volt: {
+        x: 560,
+        y: 500,
+        scaleX: 1,
+        scaleY: 1,
+        facing: 1,
+        headTilt: 0,
+        eyeMood: 'normal',
+        leftArmAngle: 0.2,
+        rightArmAngle: -0.2,
+        wheelSpin: 0,
+        goggles: false,
+        soot: 0,
+        sweat: false,
+        antennaGlow: '#38bdf8'
+      },
+      phone: {
+        x: 885,
+        y: 482,
+        batteryPct: 3,
+        charging: false,
+        screenMode: 'alert',
+        pulse: t
+      },
+      closeup: {
+        scale: 0,
+        batteryPct: 3,
+        mode: 'notifications'
+      },
+      brokenCable: {
+        visible: false,
+        x: 790,
+        y: 525
+      },
+      bioRig: {
+        visible: false,
+        x: 310,
+        y: 418,
+        wobble: 0,
+        sparking: false
+      },
+      dynamo: {
+        visible: false,
+        x: 785,
+        y: 460,
+        spin: 0,
+        glow: 0
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // ACT 1 (0:00 – 0:42): "3% Qoldi"
+    // -----------------------------------------------------------------------
+    if (t < 42) {
+      const a = t; // 0..42
+      state.nightProgress = 0.05;
+      state.phone.batteryPct = 3;
+      state.phone.screenMode = 'alert';
+
+      // 0-8s: Owner rushes out, slams door, drops phone on desk
+      if (a < 8) {
+        const p = invLerp(0, 7, a);
+        state.ownerOpacity = a < 6.5 ? 1 : invLerp(7.5, 6.5, a);
+        state.ownerX = lerp(650, 75, smoothstep(p));
+        state.volt.x = 520;
+        state.volt.facing = -1;
+        state.volt.headTilt = -0.15;
+        if (a > 6.4) {
+          sound.triggerOnce('act1_doorslam', () => sound.playDoorSlam());
+          state.camShake = Math.max(0, 1 - (a - 6.4) * 3) * 8;
         }
-
-        const pipInside = (t >= 38 && t < 60) || (t >= 64 && t < 99) || (t >= 104.5 && t < 179);
-        const cloverInside = (t >= 64 && t < 99) || (t >= 104.5 && t < 179);
-        const barnabyInside = (t >= 105 && t < 179);
-
-        if (!pipInside) {
-          drawBunny({
-            x: pip.x, y: pip.y, scale: 0.92, facing: pip.facing,
-            furColor: '#ffffff', shirtColor: '#38bdf8',
-            mood: pip.mood, runCycle: pip.run, bounce: pip.bounce, windForce: pip.wind, t
-          });
+      }
+      // 8-18s: Phone chimes 3%! Volt turns around and rolls toward desk
+      else if (a < 18) {
+        if (a > 8.5) {
+          sound.triggerOnce('act1_lowbat', () => sound.playBeep(880, 0.25, 'square', 440));
         }
-        if (!cloverInside) {
-          drawBunny({
-            x: clover.x, y: clover.y, scale: 0.96, facing: clover.facing,
-            furColor: '#fff8eb', shirtColor: '#fb7185',
-            mood: clover.mood, runCycle: clover.run, bounce: clover.bounce, windForce: clover.wind, t
-          });
+        const moveP = smoothstep(invLerp(9.5, 15.5, a));
+        state.volt.facing = 1;
+        state.volt.x = lerp(520, 765, moveP);
+        state.volt.wheelSpin = moveP * 14;
+        state.volt.scaleY = 1 + Math.sin(a * 14) * 0.03;
+        state.volt.scaleX = 1 - Math.sin(a * 14) * 0.03;
+        state.volt.eyeMood = a > 13 ? 'wide' : 'normal';
+        state.volt.antennaGlow = a > 13 ? '#f43f5e' : '#38bdf8';
+        state.camZoom = lerp(1, 1.15, moveP);
+        state.camX = lerp(WIDTH / 2, 780, moveP);
+      }
+      // 18-30s: Close-up card shows 3% + 5 unread messages; Volt panics cutely
+      else if (a < 30) {
+        if (a > 18.2) {
+          sound.triggerOnce('act1_panic', () => sound.playRobotChirp('panic'));
         }
-        if (!barnabyInside) {
-          drawBunny({
-            x: barnaby.x, y: barnaby.y, scale: 1.02, facing: barnaby.facing,
-            furColor: '#e2e8f0', shirtColor: '#10b981',
-            mood: barnaby.mood, runCycle: barnaby.run, bounce: barnaby.bounce, windForce: barnaby.wind, t
-          });
+        state.volt.x = 765 + Math.sin(a * 22) * 4;
+        state.volt.facing = 1;
+        state.volt.eyeMood = 'wide';
+        state.volt.sweat = true;
+        state.volt.antennaGlow = '#f43f5e';
+        state.volt.leftArmAngle = -0.9 + Math.sin(a * 18) * 0.5;
+        state.volt.rightArmAngle = -1.2 - Math.sin(a * 18) * 0.5;
+        state.camZoom = 1.18;
+        state.camX = 810;
+
+        const popIn = easeOutBack(invLerp(18, 19.2, a));
+        const popOut = 1 - smoothstep(invLerp(28.5, 29.8, a));
+        state.closeup.scale = popIn * popOut;
+        state.closeup.batteryPct = 3;
+        state.closeup.mode = 'notifications';
+      }
+      // 30-42s: Volt finds chewed/broken charging cable on desk!
+      else {
+        state.brokenCable.visible = true;
+        const lookP = smoothstep(invLerp(30, 33, a));
+        state.volt.x = lerp(765, 720, lookP);
+        state.volt.facing = 1;
+        state.volt.eyeMood = a > 34 ? 'sad' : 'wide';
+        state.volt.headTilt = a > 34 ? 0.25 : -0.1;
+        state.volt.sweat = true;
+        state.volt.rightArmAngle = -0.7;
+        state.camZoom = 1.22;
+        state.camX = 790;
+        if (a > 34.2) {
+          sound.triggerOnce('act1_sad', () => sound.playRobotChirp('sad'));
         }
+      }
+    }
 
-        if (bear.visible) {
-          drawBear({
-            x: bear.x, y: bear.y, scale: 1.08, facing: bear.facing,
-            mood: bear.mood, walkCycle: bear.walk, puffAmount: bear.puff, spinAngle: bear.spin, t
-          });
-        }
+    // -----------------------------------------------------------------------
+    // ACT 2 (0:42 – 1:24): "Oshxona laboratoriyasi"
+    // -----------------------------------------------------------------------
+    else if (t < 84) {
+      const a = t - 42; // 0..42
+      state.nightProgress = lerp(0.05, 0.25, a / 42);
+      state.phone.batteryPct = 2;
+      state.phone.screenMode = 'alert';
 
-        if (strawBlow > 0.05) drawWindStream(bear.x + 70, bear.y - 125, strawBlow, t);
-        if (woodBlow1 > 0.05) drawWindStream(bear.x + 70, bear.y - 125, woodBlow1 * 0.8, t);
-        if (woodBlow2 > 0.05) drawWindStream(bear.x + 70, bear.y - 125, woodBlow2 * 1.3, t);
-        if (brickBlow > 0.05) drawWindStream(bear.x + 70, bear.y - 125, brickBlow, t);
-
-        // Pond Water Splash Particles
-        if (t >= 178.5 && t <= 183) {
-          const sp = (t - 178.5) / 4.5;
-          ctx.fillStyle = `rgba(186, 230, 253, ${1 - sp})`;
-          for (let i = -5; i <= 5; i++) {
-            ctx.beginPath();
-            ctx.arc(1155 + i * 24 * sp, 610 - Math.sin(sp * Math.PI) * (95 - Math.abs(i) * 10), 9 * (1 - sp * 0.5), 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        ctx.restore(); // end camera transform
-
-        // Opening Title Card (0s–4.5s)
-        if (t < 4.5) {
-          const alpha = 1 - smoothstep(3.2, 4.5, t);
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-          ctx.beginPath();
-          ctx.roundRect(W / 2 - 360, 74, 720, 108, 22);
-          ctx.fill();
-          ctx.fillStyle = '#ffd166';
-          ctx.font = '800 34px "Fredoka", system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('THE THREE LITTLE BUNNIES', W / 2, 122);
-          ctx.fillStyle = '#e2e8f0';
-          ctx.font = '600 20px "Fredoka", system-ui, sans-serif';
-          ctx.fillText('& THE BIG BROWN BEAR', W / 2, 156);
-          ctx.restore();
-        }
-
-        // Finale Card (202s–210s)
-        if (t >= 202) {
-          const alpha = smoothstep(202, 204, t);
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = 'rgba(10, 15, 28, 0.78)';
-          ctx.beginPath();
-          ctx.roundRect(W / 2 - 220, H / 2 - 65, 440, 130, 24);
-          ctx.fill();
-          ctx.fillStyle = '#ffd166';
-          ctx.font = '900 52px "Fredoka", system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('THE END', W / 2, H / 2 + 16);
-          ctx.restore();
-        }
-
-        ctx.restore(); // end DPR scaling
+      if (a < 1.0) {
+        sound.triggerOnce('act2_drop2', () => sound.playBeep(740, 0.22, 'square', 370));
       }
 
-      // ==========================================================
-      // 5. MAIN ANIMATION LOOP & UI CONTROLS
-      // ==========================================================
-      function setExportBannerTempMessage(msg, durationMs = 4000) {
-        if (exportMessageTimer) clearTimeout(exportMessageTimer);
-        exportStatusText.textContent = msg;
-        btnStopExport.style.display = 'none';
-        exportBanner.classList.add('active');
-        exportMessageTimer = setTimeout(() => {
-          if (!isExporting) {
-            exportBanner.classList.remove('active');
-            btnStopExport.style.display = '';
-          }
-        }, durationMs);
-      }
-
-      function getSupportedMimeType() {
-        if (typeof MediaRecorder === 'undefined') return null;
-        const candidates = [
-          { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
-          { mime: 'video/mp4', ext: 'mp4' },
-          { mime: 'video/webm;codecs=vp9', ext: 'webm' },
-          { mime: 'video/webm;codecs=vp8', ext: 'webm' },
-          { mime: 'video/webm', ext: 'webm' }
-        ];
-        for (const item of candidates) {
-          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(item.mime)) {
-            return item;
-          }
+      // 0-8s: Lightbulb idea! Volt dashes to the left kitchen counter
+      if (a < 8) {
+        if (a > 1.5) {
+          sound.triggerOnce('act2_idea', () => sound.playRobotChirp('idea'));
         }
-        return { mime: '', ext: 'webm' };
+        const dashP = smoothstep(invLerp(2.2, 7.2, a));
+        state.volt.facing = -1;
+        state.volt.x = lerp(720, 290, dashP);
+        state.volt.wheelSpin = -dashP * 24;
+        state.volt.eyeMood = a > 1.5 ? 'happy' : 'wide';
+        state.volt.scaleX = a > 2.2 && a < 7 ? 1.15 : 1;
+        state.volt.scaleY = a > 2.2 && a < 7 ? 0.88 : 1;
+        state.camX = lerp(790, 340, dashP);
+        state.camZoom = lerp(1.22, 1.18, dashP);
       }
+      // 8-26s: Goggles on! Assembling lemon, potato, coins, and duct tape
+      else if (a < 26) {
+        state.volt.x = 285 + Math.sin(a * 9) * 14;
+        state.volt.facing = 1;
+        state.volt.goggles = true;
+        state.volt.eyeMood = 'squint';
+        state.volt.leftArmAngle = -0.8 + Math.sin(a * 16) * 0.6;
+        state.volt.rightArmAngle = -1.1 + Math.cos(a * 16) * 0.6;
+        state.volt.headTilt = Math.sin(a * 5) * 0.12;
+        state.camX = 325;
+        state.camZoom = 1.25;
 
-      function stopAndSaveVideoExport() {
-        if (!isExporting || !mediaRecorder) return;
-        isExporting = false;
-        btnExport.disabled = false;
-        btnExport.textContent = '⬇ Export Video';
-        if (mediaRecorder.state !== 'inactive') {
+        if (a > 13) {
+          state.bioRig.visible = true;
+          state.bioRig.x = 345;
+          state.bioRig.y = 418;
+          state.bioRig.wobble = Math.sin(a * 15) * 0.06;
+        }
+        if (Math.floor(a) % 5 === 0 && a > 10) {
+          sound.triggerOnce(`act2_tinker_${Math.floor(a)}`, () => sound.playBeep(620 + (a % 3) * 120, 0.07, 'triangle'));
+        }
+      }
+      // 26-42s: Rig is ready! Volt proudly hoists & wheels the wobbling rig back right
+      else {
+        const haulP = smoothstep(invLerp(28, 41, a));
+        state.volt.goggles = true;
+        state.volt.facing = 1;
+        state.volt.eyeMood = 'happy';
+        state.volt.x = lerp(285, 745, haulP);
+        state.volt.wheelSpin = haulP * 20;
+        state.volt.leftArmAngle = -1.1;
+        state.volt.rightArmAngle = -1.1;
+
+        state.bioRig.visible = true;
+        state.bioRig.x = state.volt.x + 48;
+        state.bioRig.y = 468 + Math.sin(a * 16) * 4;
+        state.bioRig.wobble = Math.sin(a * 14) * 0.12;
+
+        state.camX = lerp(325, 790, haulP);
+        state.camZoom = lerp(1.25, 1.15, haulP);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // ACT 3 (1:24 – 2:06): "Qisqa tutashuv"
+    // -----------------------------------------------------------------------
+    else if (t < 126) {
+      const a = t - 84; // 0..42
+      state.nightProgress = lerp(0.25, 0.48, a / 42);
+      state.volt.goggles = true;
+      state.bioRig.visible = true;
+      state.bioRig.x = 805;
+      state.bioRig.y = 505;
+
+      // 0-10s: Volt plugs the makeshift rig into the smartphone!
+      if (a < 10) {
+        const plugP = smoothstep(invLerp(2, 7, a));
+        state.volt.x = lerp(745, 730, plugP);
+        state.volt.facing = 1;
+        state.volt.eyeMood = 'squint';
+        state.volt.rightArmAngle = lerp(-1.1, -0.35, plugP);
+        state.phone.batteryPct = 2;
+        state.camX = 815;
+        state.camZoom = 1.24;
+      }
+      // 10-28s: SHORT CIRCUIT CHAOS! Sparks fly, lights flicker, toaster pops!
+      else if (a < 28) {
+        if (a > 10.2) {
+          sound.triggerOnce('act3_zap1', () => {
+            sound.playZap();
+            spawnSparkBurst(845, 495, 22, '#fde047');
+          });
+        }
+        if (a > 17.5) {
+          sound.triggerOnce('act3_zap2', () => {
+            sound.playZap();
+            spawnSparkBurst(805, 485, 26, '#38bdf8');
+          });
+        }
+        if (a > 21) {
+          state.toasterPop = true;
+          sound.triggerOnce('act3_toaster', () => sound.playBeep(980, 0.14, 'triangle', 1320));
+        }
+
+        state.bioRig.sparking = true;
+        state.bioRig.wobble = Math.sin(a * 38) * 0.16;
+        state.lightsFlicker = Math.sin(a * 41) > 0.2 ? 0.35 : 0.95;
+        state.camShake = Math.sin(a * 50) * 7;
+
+        state.volt.x = 715 + Math.sin(a * 44) * 6;
+        state.volt.eyeMood = 'wide';
+        state.volt.soot = clamp((a - 10) / 14, 0, 0.95);
+        state.volt.antennaGlow = '#facc15';
+        state.volt.leftArmAngle = -1.4 + Math.sin(a * 30) * 0.4;
+        state.volt.rightArmAngle = -1.4 - Math.sin(a * 30) * 0.4;
+
+        // Phone flickers between 1% and 2%
+        state.phone.charging = Math.sin(a * 18) > 0;
+        state.phone.batteryPct = Math.sin(a * 9) > 0 ? 2 : 1;
+
+        state.camX = 760;
+        state.camZoom = 1.12;
+
+        if (Math.random() < 0.22) {
+          spawnSmokePuff(805, 475, 1);
+        }
+      }
+      // 28-42s: Smoke clears, contraption fizzles out, Volt dizzy with spirals
+      else {
+        state.toasterPop = true;
+        state.lightsFlicker = 1;
+        state.bioRig.sparking = false;
+        state.volt.x = 710;
+        state.volt.soot = 0.95;
+        state.volt.eyeMood = 'dizzy';
+        state.volt.headTilt = Math.sin(a * 4) * 0.22;
+        state.volt.leftArmAngle = 0.45;
+        state.volt.rightArmAngle = 0.45;
+        state.phone.charging = false;
+        state.phone.batteryPct = 1;
+        state.phone.screenMode = 'critical';
+        state.camX = 795;
+        state.camZoom = 1.2;
+
+        if (Math.random() < 0.12) {
+          spawnSmokePuff(710, 435, 1);
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // ACT 4 (2:06 – 2:48): "So'nggi soniyalar"
+    // -----------------------------------------------------------------------
+    else if (t < 168) {
+      const a = t - 126; // 0..42
+      state.nightProgress = lerp(0.48, 0.72, a / 42);
+      state.volt.soot = lerp(0.85, 0.25, a / 42);
+      state.volt.goggles = false;
+      state.phone.batteryPct = 1;
+      state.phone.screenMode = 'critical';
+
+      // 0-10s: 1% Critical red pulse! Volt shakes off dizziness & spots desk lamp + wheel
+      if (a < 10) {
+        if (a > 0.5) {
+          sound.triggerOnce('act4_crit', () => sound.playBeep(920, 0.3, 'sawtooth', 420));
+        }
+        const popIn = easeOutBack(invLerp(0.5, 1.8, a));
+        const popOut = 1 - smoothstep(invLerp(8.2, 9.5, a));
+        state.closeup.scale = popIn * popOut;
+        state.closeup.batteryPct = 1;
+        state.closeup.mode = 'critical';
+
+        state.volt.x = 710;
+        state.volt.eyeMood = a > 5 ? 'squint' : 'wide';
+        state.volt.headTilt = a > 5 ? -0.2 : 0.15;
+        if (a > 6.5) {
+          sound.triggerOnce('act4_eureka', () => sound.playRobotChirp('idea'));
+        }
+      }
+      // 10-36s: Volt jumps into the makeshift dynamo wheel and pedals furiously!
+      else if (a < 36) {
+        state.dynamo.visible = true;
+        const speedRamp = smoothstep(invLerp(10, 26, a));
+        const spinRate = lerp(4, 24, speedRamp);
+        state.dynamo.spin = a * spinRate;
+        state.dynamo.glow = speedRamp;
+
+        state.volt.x = 785;
+        state.volt.y = 468 + Math.sin(a * spinRate * 2) * 3;
+        state.volt.facing = 1;
+        state.volt.eyeMood = 'squint';
+        state.volt.sweat = true;
+        state.volt.wheelSpin = a * spinRate * 1.4;
+        state.volt.leftArmAngle = -0.6 + Math.sin(a * spinRate * 2) * 0.5;
+        state.volt.rightArmAngle = -0.6 - Math.sin(a * spinRate * 2) * 0.5;
+        state.volt.antennaGlow = speedRamp > 0.7 ? '#34d399' : '#facc15';
+
+        state.phone.charging = speedRamp > 0.35;
+        state.camX = 835;
+        state.camZoom = lerp(1.16, 1.3, speedRamp);
+
+        if (speedRamp > 0.65 && Math.random() < 0.25) {
+          spawnSparkBurst(835, 515, 2, '#34d399');
+        }
+      }
+      // 36-42s: Final heroic burst! Battery jumps from 1% -> 15% Green!
+      else {
+        state.dynamo.visible = true;
+        state.dynamo.spin = a * 26;
+        state.dynamo.glow = 1;
+        state.volt.x = 785;
+        state.volt.y = 468;
+        state.volt.eyeMood = 'happy';
+        state.volt.antennaGlow = '#10b981';
+
+        const chargeRise = Math.round(lerp(1, 18, smoothstep(invLerp(36.5, 41.5, a))));
+        state.phone.batteryPct = chargeRise;
+        state.phone.charging = true;
+        state.phone.screenMode = chargeRise > 3 ? 'charged' : 'critical';
+
+        if (a > 37) {
+          sound.triggerOnce('act4_success', () => {
+            sound.playBeep(523.25, 0.14, 'sine');
+            setTimeout(() => sound.playBeep(659.25, 0.14, 'sine'), 130);
+            setTimeout(() => sound.playBeep(783.99, 0.28, 'sine'), 260);
+            spawnSparkBurst(885, 455, 24, '#34d399');
+          });
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // ACT 5 (2:48 – 3:30): "Haqiqat"
+    // -----------------------------------------------------------------------
+    else {
+      const a = t - 168; // 0..42
+      state.nightProgress = lerp(0.72, 1.0, a / 42);
+      state.volt.soot = 0;
+      state.phone.batteryPct = 24;
+      state.phone.charging = true;
+
+      // 0-12s: Volt hops onto the desk, wipes sweat, taps phone to read the "urgent" messages
+      if (a < 12) {
+        const hopP = smoothstep(invLerp(0, 5, a));
+        state.volt.x = lerp(785, 815, hopP);
+        state.volt.y = 485 - Math.sin(hopP * Math.PI) * 45;
+        state.volt.facing = 1;
+        state.volt.eyeMood = 'happy';
+        state.volt.rightArmAngle = a > 6 ? -0.95 : -0.3;
+        state.phone.screenMode = 'charged';
+        state.camX = 850;
+        state.camZoom = 1.25;
+      }
+      // 12-26s: REVEAL! Just a derpy cat meme + 50% off socks promo! Volt stares deadpan at camera!
+      else if (a < 26) {
+        if (a > 12.3) {
+          sound.triggerOnce('act5_meow', () => sound.playMeow());
+        }
+        state.volt.x = 815;
+        state.volt.y = 485;
+        state.phone.screenMode = 'meme';
+
+        const popIn = easeOutBack(invLerp(12, 13.4, a));
+        const popOut = 1 - smoothstep(invLerp(24.5, 25.8, a));
+        state.closeup.scale = popIn * popOut;
+        state.closeup.batteryPct = 24;
+        state.closeup.mode = 'meme_reveal';
+
+        // After 16s, Volt turns head toward the fourth wall (camera) with deadpan expression
+        state.volt.eyeMood = a > 16 ? 'deadpan' : 'wide';
+        state.volt.headTilt = a > 16 ? 0.08 : -0.1;
+        state.camX = 865;
+        state.camZoom = 1.28;
+      }
+      // 26-42s: Happy sigh, Volt curls up next to the warm glowing phone and falls asleep under stars
+      else {
+        if (a > 26.5) {
+          sound.triggerOnce('act5_sigh', () => sound.playRobotChirp('happy'));
+        }
+        const sleepP = smoothstep(invLerp(26, 33, a));
+        state.volt.x = lerp(815, 835, sleepP);
+        state.volt.y = lerp(485, 502, sleepP);
+        state.volt.scaleX = lerp(1, 1.08, sleepP);
+        state.volt.scaleY = lerp(1, 0.88, sleepP);
+        state.volt.headTilt = lerp(0.08, 0.28, sleepP);
+        state.volt.eyeMood = a > 31 ? 'sleep' : 'happy';
+        state.volt.antennaGlow = '#34d399';
+        state.phone.screenMode = 'meme';
+
+        // Gentle camera pull back to frame cozy starry night apartment
+        state.camX = lerp(865, WIDTH / 2, smoothstep(invLerp(28, 40, a)));
+        state.camY = HEIGHT / 2;
+        state.camZoom = lerp(1.28, 1.0, smoothstep(invLerp(28, 40, a)));
+
+        if (a > 32 && Math.random() < 0.04) {
+          spawnParticle({
+            x: 845,
+            y: 430,
+            vx: 12,
+            vy: -24,
+            type: 'zzz',
+            maxLife: 1.8,
+            gravity: 0
+          });
+        }
+      }
+    }
+
+    return state;
+  }
+
+  // =========================================================================
+  // 8. MAIN RENDER PIPELINE
+  // =========================================================================
+  function renderFrame(t) {
+    const s = getSceneState(t);
+
+    // Apply Camera Transform (Zoom, Pan, Shake)
+    ctx.save();
+    const shakeX = (Math.random() - 0.5) * s.camShake;
+    const shakeY = (Math.random() - 0.5) * s.camShake;
+    ctx.translate(WIDTH / 2 + shakeX, HEIGHT / 2 + shakeY);
+    ctx.scale(s.camZoom, s.camZoom);
+    ctx.translate(-s.camX, -s.camY);
+
+    // 1. Background Environment
+    drawApartmentScene(ctx, {
+      nightProgress: s.nightProgress,
+      lightsFlicker: s.lightsFlicker,
+      toasterPop: s.toasterPop,
+      time: t
+    });
+
+    // 2. Hurried Owner Silhouette (Act 1)
+    drawHurriedOwner(ctx, s.ownerX, s.ownerOpacity);
+
+    // 3. Broken Cable Prop (Act 1)
+    if (s.brokenCable.visible) {
+      ctx.save();
+      ctx.translate(s.brokenCable.x, s.brokenCable.y);
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-35, 5);
+      ctx.quadraticCurveTo(-15, -10, 0, 2);
+      ctx.stroke();
+      // Frayed copper wires at tip
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 2); ctx.lineTo(9, -4);
+      ctx.moveTo(0, 2); ctx.lineTo(10, 3);
+      ctx.moveTo(0, 2); ctx.lineTo(8, 8);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Dynamo Wheel (Act 4)
+    if (s.dynamo.visible) {
+      drawDynamoWheel(ctx, s.dynamo.x, s.dynamo.y, s.dynamo.spin, s.dynamo.glow);
+    }
+
+    // 5. Smartphone on Desk
+    drawSmartphone(ctx, s.phone);
+
+    // 6. Protagonist Robot "Volt"
+    drawVolt(ctx, { ...s.volt, time: t });
+
+    // 7. Lemon-Potato Makeshift Battery Contraption (Acts 2 & 3)
+    if (s.bioRig.visible) {
+      drawBioBatteryRig(ctx, s.bioRig.x, s.bioRig.y, s.bioRig.wobble, s.bioRig.sparking, t);
+    }
+
+    // 8. Particle Effects (Sparks, Smoke, Zzz)
+    renderParticles(ctx);
+
+    ctx.restore(); // Reset camera transform for screen-space UI overlays
+
+    // 9. Diegetic Close-Up Phone Screen Card (when active)
+    if (s.closeup.scale > 0.01) {
+      drawPhoneCloseupCard(ctx, {
+        ...s.closeup,
+        time: t
+      });
+    }
+
+    // 10. Subtle Cinematic Letterbox Vignette & Opening Title Card (0:00-0:04.5)
+    const vig = ctx.createRadialGradient(WIDTH / 2, HEIGHT / 2, WIDTH * 0.34, WIDTH / 2, HEIGHT / 2, WIDTH * 0.65);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(2, 6, 23, 0.42)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    if (t < 4.5) {
+      const titleAlpha = t < 3.2 ? smoothstep(invLerp(0, 0.8, t)) : 1 - smoothstep(invLerp(3.2, 4.5, t));
+      ctx.save();
+      ctx.globalAlpha = titleAlpha;
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+      roundRect(ctx, WIDTH / 2 - 220, 48, 440, 74, 18);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 32px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText("SO'NGGI ZARYAD", WIDTH / 2, 95);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // 9. PLAYBACK ENGINE, UI SYNC & WEBM EXPORT
+  // =========================================================================
+  let currentTime = 0;
+  let isPlaying = true;
+  let lastFrameTs = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+
+  function updateUI(t) {
+    scrubber.value = t.toFixed(2);
+    currentTimeLabel.textContent = formatTime(t);
+
+    const activeAct = ACTS.find(a => t >= a.start && t < a.end) || ACTS[4];
+    actBadge.textContent = activeAct.title;
+
+    actButtons.forEach((btn, idx) => {
+      if (idx === activeAct.id) {
+        btn.className = 'act-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-sky-500/20 text-sky-300 border border-sky-500/40';
+      } else {
+        btn.className = 'act-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-slate-800/80 text-slate-400 hover:text-slate-200 border border-slate-700/50';
+      }
+    });
+
+    playIcon.textContent = isPlaying ? '⏸' : '▶';
+    playLabel.textContent = isPlaying ? 'Pauza' : 'Ijro';
+  }
+
+  function mainLoop(ts) {
+    if (lastFrameTs === null) lastFrameTs = ts;
+    const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+    lastFrameTs = ts;
+
+    if (isPlaying) {
+      currentTime += dt;
+      if (currentTime >= TOTAL_DURATION) {
+        currentTime = TOTAL_DURATION;
+        isPlaying = false;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
           mediaRecorder.stop();
         }
       }
+      updateParticles(dt);
+      sound.updateMusic(currentTime, true);
+    }
 
-      function startVideoExport() {
-        if (isExporting) return;
-        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
-          setExportBannerTempMessage('Video export is not supported in this browser.', 4500);
-          return;
-        }
+    renderFrame(currentTime);
+    updateUI(currentTime);
 
-        const supported = getSupportedMimeType();
-        if (!supported) {
-          setExportBannerTempMessage('MediaRecorder is unavailable in this browser.', 4500);
-          return;
-        }
+    requestAnimationFrame(mainLoop);
+  }
 
-        if (exportMessageTimer) clearTimeout(exportMessageTimer);
-        btnStopExport.style.display = '';
-        recordedChunks = [];
-        exportFileExt = supported.ext;
+  // Controls Event Listeners
+  playPauseBtn.addEventListener('click', () => {
+    sound.resume();
+    if (currentTime >= TOTAL_DURATION) {
+      currentTime = 0;
+      sound.resetTriggers();
+      particles.length = 0;
+    }
+    isPlaying = !isPlaying;
+    updateUI(currentTime);
+  });
 
-        // Start cleanly from 00:00 so the exported video captures the full story
-        currentTime = 0;
-        isPlaying = true;
-        btnPlay.textContent = '⏸ Pause';
-        renderScene(0);
+  restartBtn.addEventListener('click', () => {
+    sound.resume();
+    currentTime = 0;
+    isPlaying = true;
+    sound.resetTriggers();
+    particles.length = 0;
+    updateUI(currentTime);
+    showToast('Multfilm boshidan boshlandi');
+  });
 
-        try {
-          const stream = canvas.captureStream(30);
-          const options = { videoBitsPerSecond: 5000000 };
-          if (supported.mime) options.mimeType = supported.mime;
+  scrubber.addEventListener('input', (e) => {
+    sound.resume();
+    currentTime = parseFloat(e.target.value);
+    sound.resetTriggers();
+    particles.length = 0;
+    renderFrame(currentTime);
+    updateUI(currentTime);
+  });
 
-          mediaRecorder = new MediaRecorder(stream, options);
-          exportMimeType = mediaRecorder.mimeType || supported.mime || 'video/webm';
+  actButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.resume();
+      const idx = parseInt(btn.dataset.act, 10);
+      currentTime = ACTS[idx].start + 0.05;
+      isPlaying = true;
+      sound.resetTriggers();
+      particles.length = 0;
+      renderFrame(currentTime);
+      updateUI(currentTime);
+    });
+  });
 
-          mediaRecorder.ondataavailable = (event) => {
-            if (event.data && event.data.size > 0) {
-              recordedChunks.push(event.data);
-            }
-          };
+  muteBtn.addEventListener('click', () => {
+    sound.resume();
+    const nextMute = !sound.muted;
+    sound.setMuted(nextMute);
+    muteIcon.textContent = nextMute ? '🔇' : '🔊';
+    showToast(nextMute ? "Ovoz o'chirildi" : 'Ovoz yoqildi');
+  });
 
-          mediaRecorder.onstop = () => {
-            const blob = new Blob(recordedChunks, { type: exportMimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = url;
-            a.download = `Three_Little_Bunnies_Cartoon.${exportFileExt}`;
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-              document.body.removeChild(a);
-              URL.revokeObjectURL(url);
-            }, 1000);
-            setExportBannerTempMessage(`Saved Three_Little_Bunnies_Cartoon.${exportFileExt}!`, 4000);
-          };
+  audioUnlockBanner.addEventListener('click', () => {
+    sound.resume();
+    showToast('Sintezlangan ovoz va musiqa yoqildi');
+  });
 
-          mediaRecorder.start(250);
-          isExporting = true;
-          exportStartTime = currentTime;
-          btnExport.disabled = true;
-          btnExport.textContent = '⏺ Recording...';
-          exportBanner.classList.add('active');
-          exportStatusText.textContent = `REC 0% (00:00 / ${formatTime(TOTAL_DURATION)})`;
-        } catch (err) {
-          isExporting = false;
-          btnExport.disabled = false;
-          btnExport.textContent = '⬇ Export Video';
-          setExportBannerTempMessage('Could not start video recording in this preview.', 4500);
-        }
+  // Unlock audio on first user pointer interaction anywhere
+  window.addEventListener('pointerdown', () => {
+    sound.resume();
+  }, { once: true });
+
+  // WebM Video Export (Canvas + Synthesized Audio Stream)
+  exportBtn.addEventListener('click', () => {
+    sound.resume();
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+      return;
+    }
+
+    if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+      showToast('Brauzeringiz WebM eksportni qo‘llab-quvvatlamaydi');
+      return;
+    }
+
+    try {
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (sound.destStream) {
+        tracks.push(...sound.destStream.stream.getAudioTracks());
       }
+      const combinedStream = new MediaStream(tracks);
 
-      function tick(now) {
-        const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
-        lastFrameTime = now;
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+        ? 'video/webm;codecs=vp9,opus'
+        : 'video/webm';
 
-        if (isPlaying) {
-          currentTime += dt;
-          if (currentTime >= TOTAL_DURATION) {
-            if (isExporting) {
-              currentTime = TOTAL_DURATION;
-              renderScene(currentTime);
-              scrubber.value = currentTime.toFixed(1);
-              timeLabel.textContent = `${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)}`;
-              stopAndSaveVideoExport();
-              requestAnimationFrame(tick);
-              return;
-            }
-            currentTime = 0;
-          }
-          scrubber.value = currentTime.toFixed(1);
-          timeLabel.textContent = `${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)}`;
-        }
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(combinedStream, { mimeType });
 
-        if (isExporting) {
-          const span = Math.max(1, TOTAL_DURATION - exportStartTime);
-          const pct = clamp(Math.round(((currentTime - exportStartTime) / span) * 100), 0, 100);
-          exportStatusText.textContent = `REC ${pct}% (${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)})`;
-        }
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+      };
 
-        renderScene(currentTime);
-        requestAnimationFrame(tick);
-      }
+      mediaRecorder.onstop = () => {
+        recIndicator.classList.add('hidden');
+        recIndicator.classList.remove('flex');
+        exportLabel.textContent = 'WebM Eksport';
 
-      btnPlay.addEventListener('click', () => {
-        isPlaying = !isPlaying;
-        btnPlay.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
-      });
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'songgi-zaryad-multfilm.webm';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('WebM video yuklab olindi!');
+      };
 
-      btnRestart.addEventListener('click', () => {
-        currentTime = 0;
-        isPlaying = true;
-        btnPlay.textContent = '⏸ Pause';
-      });
+      mediaRecorder.start(250);
+      recIndicator.classList.remove('hidden');
+      recIndicator.classList.add('flex');
+      recText.textContent = "Yozilmoqda... (to'xtatish uchun yana bosing)";
+      exportLabel.textContent = "To'xtatish";
+      showToast('Jonli WebM yozish boshlandi');
+    } catch (err) {
+      console.error(err);
+      showToast('Eksportda xatolik yuz berdi');
+    }
+  });
 
-      btnExport.addEventListener('click', startVideoExport);
-      btnStopExport.addEventListener('click', stopAndSaveVideoExport);
-
-      scrubber.addEventListener('input', (e) => {
-        currentTime = parseFloat(e.target.value);
-        timeLabel.textContent = `${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)}`;
-      });
-
-      // Render first frame immediately and start animation loop
-      renderScene(0);
-      requestAnimationFrame(tick);
-    })();
-  </script>
+  // =========================================================================
+  // 10. IMMEDIATE BOOTSTRAP ON WINDOW LOAD
+  // =========================================================================
+  window.addEventListener('load', () => {
+    sound.init();
+    if (sound.ctx && sound.ctx.state === 'suspended') {
+      audioUnlockBanner.classList.remove('hidden');
+      audioUnlockBanner.classList.add('flex');
+    }
+    // Render frame 0 immediately so canvas is never blank
+    renderFrame(0);
+    updateUI(0);
+    requestAnimationFrame(mainLoop);
+  });
+})();
+</script>
 </body>
 </html>
 ```
