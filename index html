@@ -1,10 +1,14 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Three Little Bunnies & The Big Brown Bear — 16:9 Animated Cartoon</title>
+  <title>The Three Little Bunnies &amp; The Big Brown Bear — 16:9 Animated Cartoon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -12,32 +16,37 @@
       user-select: none;
       -webkit-user-select: none;
     }
+
     html, body {
       width: 100%;
       height: 100%;
-      background: #090b10;
+      background: #07090e;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
     }
+
+    /* 16:9 Widescreen Cinema Stage */
     #cinema-stage {
       position: relative;
-      width: 100vw;
-      height: 56.25vw;
-      max-height: 100vh;
-      max-width: 177.78vh;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      aspect-ratio: 16 / 9;
       background: #141a24;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
       overflow: hidden;
+      border-radius: 8px;
     }
+
     canvas {
       display: block;
       width: 100%;
       height: 100%;
     }
-    /* Subtle Cinema HUD */
+
+    /* Auto-hiding Minimalist Cinema HUD */
     #hud {
       position: absolute;
       inset: 0;
@@ -45,27 +54,31 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 16px 24px;
+      padding: 14px 20px;
       opacity: 0;
       transition: opacity 0.35s ease;
     }
+
     #cinema-stage:hover #hud,
     #hud.visible {
       opacity: 1;
     }
+
     .hud-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
+
     .badge {
-      background: rgba(12, 16, 24, 0.65);
+      background: rgba(12, 16, 24, 0.68);
       backdrop-filter: blur(8px);
       color: #fff;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: clamp(11px, 1.15vw, 14px);
       font-weight: 600;
       letter-spacing: 0.4px;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -73,6 +86,7 @@
       align-items: center;
       gap: 8px;
     }
+
     .live-dot {
       width: 8px;
       height: 8px;
@@ -80,114 +94,132 @@
       background: #ff4757;
       box-shadow: 0 0 8px #ff4757;
     }
+
     .hud-bottom {
       pointer-events: auto;
-      background: linear-gradient(to top, rgba(8, 10, 16, 0.85), rgba(8, 10, 16, 0.35));
+      background: linear-gradient(to top, rgba(8, 10, 16, 0.88), rgba(8, 10, 16, 0.45));
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
-      padding: 10px 16px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+
     button.ctrl-btn {
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
-      padding: 7px 14px;
+      padding: 6px 12px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: clamp(11px, 1.1vw, 13px);
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.12s ease, background 0.2s ease;
       white-space: nowrap;
     }
+
     button.ctrl-btn:hover {
       background: rgba(255, 255, 255, 0.24);
       transform: translateY(-1px);
     }
+
     button.ctrl-btn.primary {
       background: #ff9f1c;
       color: #141414;
       border-color: #ffbf69;
     }
+
+    button.ctrl-btn.export {
+      background: #10b981;
+      color: #06281e;
+      border-color: #34d399;
+    }
+
+    button.ctrl-btn.export:hover {
+      background: #34d399;
+    }
+
+    button.ctrl-btn.danger {
+      background: #ef4444;
+      color: #fff;
+      border-color: #f87171;
+    }
+
+    #export-banner {
+      position: absolute;
+      top: 56px;
+      right: 20px;
+      z-index: 25;
+      background: rgba(10, 15, 26, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #f8fafc;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+    }
+
+    #export-banner.active {
+      display: flex;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: pulseRec 1s infinite alternate;
+    }
+
+    @keyframes pulseRec {
+      from { opacity: 0.4; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1.15); }
+    }
+
     #timeline-wrap {
       flex: 1;
+      min-width: 150px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
+
     #scrubber {
       flex: 1;
       accent-color: #ff9f1c;
       cursor: pointer;
       height: 5px;
     }
+
     #time-label {
       color: #e2e8f0;
       font-variant-numeric: tabular-nums;
-      font-size: 13px;
+      font-size: clamp(11px, 1.1vw, 13px);
       font-weight: 600;
-      min-width: 84px;
+      min-width: 82px;
       text-align: right;
-    }
-    /* Floating Subtitle & Narrator Pill */
-    #subtitle-box {
-      position: absolute;
-      bottom: 74px;
-      left: 50%;
-      transform: translateX(-50%);
-      max-width: 82%;
-      background: rgba(10, 13, 20, 0.78);
-      backdrop-filter: blur(8px);
-      color: #fff;
-      padding: 10px 22px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: clamp(14px, 1.55vw, 22px);
-      font-weight: 600;
-      text-align: center;
-      line-height: 1.38;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-    #subtitle-box.hidden {
-      opacity: 0;
-      transform: translateX(-50%) translateY(8px);
-    }
-    #sound-pill {
-      position: absolute;
-      bottom: 18px;
-      right: 20px;
-      z-index: 20;
-      background: rgba(255, 159, 28, 0.96);
-      color: #111;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      transition: transform 0.15s ease, opacity 0.25s ease;
-    }
-    #sound-pill:hover {
-      transform: scale(1.04);
     }
   </style>
 </head>
 <body>
   <div id="cinema-stage">
-    <canvas id="stage" width="1280" height="720"></canvas>
+    <canvas id="stage"></canvas>
 
-    <div id="subtitle-box" class="hidden"></div>
-
-    <button id="sound-pill">🔊 Enable Voice & Sound</button>
+    <!-- Floating Video Export Status & Instant Save Pill -->
+    <div id="export-banner" role="status" aria-live="polite">
+      <span class="rec-dot"></span>
+      <span id="export-status-text">REC 0% (00:00 / 03:30)</span>
+      <button class="ctrl-btn danger" id="btn-stop-export" type="button">⏹ Stop &amp; Save Now</button>
+    </div>
 
     <div id="hud">
       <div class="hud-top">
@@ -196,12 +228,11 @@
       </div>
 
       <div class="hud-bottom">
-        <button class="ctrl-btn primary" id="btn-play">⏸ Pause</button>
-        <button class="ctrl-btn" id="btn-restart">↺ Restart</button>
-        <button class="ctrl-btn" id="btn-lang">🌐 EN</button>
-        <button class="ctrl-btn" id="btn-mute">🔇 Unmute</button>
+        <button class="ctrl-btn primary" id="btn-play" type="button">⏸ Pause</button>
+        <button class="ctrl-btn" id="btn-restart" type="button">↺ Restart</button>
+        <button class="ctrl-btn export" id="btn-export" type="button">⬇ Export Video</button>
         <div id="timeline-wrap">
-          <input type="range" id="scrubber" min="0" max="210" step="0.1" value="0" />
+          <input type="range" id="scrubber" min="0" max="210" step="0.1" value="0" aria-label="Timeline scrubber" />
           <span id="time-label">00:00 / 03:30</span>
         </div>
       </div>
@@ -218,296 +249,27 @@
 
       const btnPlay = document.getElementById('btn-play');
       const btnRestart = document.getElementById('btn-restart');
-      const btnLang = document.getElementById('btn-lang');
-      const btnMute = document.getElementById('btn-mute');
-      const soundPill = document.getElementById('sound-pill');
+      const btnExport = document.getElementById('btn-export');
+      const btnStopExport = document.getElementById('btn-stop-export');
+      const exportBanner = document.getElementById('export-banner');
+      const exportStatusText = document.getElementById('export-status-text');
       const scrubber = document.getElementById('scrubber');
       const timeLabel = document.getElementById('time-label');
       const actLabel = document.getElementById('act-label');
-      const subtitleBox = document.getElementById('subtitle-box');
       const hud = document.getElementById('hud');
 
       let currentTime = 0;
       let isPlaying = true;
       let lastFrameTime = performance.now();
-      let lang = 'en'; // 'en' or 'uz'
-      let audioUnlocked = false;
-      let isMuted = false;
-      let activeCueIndex = -1;
 
-      // ==========================================================
-      // 1. NARRATION SCRIPT (SYNCHRONIZED EN & UZ CUES)
-      // ==========================================================
-      const NARRATION_CUES = [
-        {
-          start: 1.0, end: 11.5,
-          en: "Once upon a sunny morning in Whispering Woods, three cheerful little bunnies set out to build their own cozy homes!",
-          uz: "Bir bor ekan, bir yo‘q ekan, quyoshli o‘rmon etagida uchta quvnoq quyoncha o‘zlariga shinam uy qurishga qaror qilibdi!"
-        },
-        {
-          start: 12.0, end: 24.5,
-          en: "Pip stacked golden straw in a flash, Clover hammered wooden planks, while clever Barnaby carefully laid heavy red bricks.",
-          uz: "Pip bir zumda oltin somondan uy tikladi, Klover yog‘och taxtalarni qoqdi, aqlli Barnabi esa pishiq qizil g‘isht terdi."
-        },
-        {
-          start: 25.5, end: 38.0,
-          en: "Suddenly, the ground trembled! Out from behind the pine trees stomped a giant, hungry Brown Bear!",
-          uz: "To‘satdan yer silkinib ketdi! Qarag‘aylar ortidan bahaybat va ochko‘z Qo‘ng‘ir Ayiq bostirib keldi!"
-        },
-        {
-          start: 38.5, end: 51.0,
-          en: "Pip dashed inside his straw hut and bolted the door. The Bear grinned, leaned over, and rattled the tiny door!",
-          uz: "Pip somon uyiga yugurib kirib eshikni berkitdi. Ayiq esa ayyorona jilmayib, kichik eshikni taqillatdi!"
-        },
-        {
-          start: 51.5, end: 64.0,
-          en: "The Bear puffed his cheeks like giant balloons... took a massive breath... and WHOOSH! A hurricane wind blew the straw house away!",
-          uz: "Ayiq yonoqlarini shishirib... chuqur nafas oldi... va VUUUSH! Kuchli bo‘ron somon uyni osmonga uchirib yubordi!"
-        },
-        {
-          start: 64.5, end: 74.5,
-          en: "Pip's ears flapped wildly as he sprinted across the meadow straight into Clover's wooden cabin!",
-          uz: "Pipning quloqlari shamolda hilpirab, o‘tloq bo‘ylab to‘g‘ri Kloverning yog‘och uyiga qarab yugurdi!"
-        },
-        {
-          start: 75.5, end: 88.0,
-          en: "The Bear stomped up to the wooden cabin. He huffed and puffed—the walls creaked, shivered, but held on!",
-          uz: "Ayiq yog‘och uy oldiga yetib keldi. U bor kuchi bilan pufladi — devorlar qisirladi, titradi, lekin yiqilmadi!"
-        },
-        {
-          start: 89.0, end: 103.5,
-          en: "Furious, the Bear turned bright red and unleashed a MEGA-BREATH! CRASH! Splinters flew everywhere!",
-          uz: "G‘azablangan Ayiq qip-qizil bo‘lib, MEGA-NAFAS bilan pufladi! QARS! Yog‘och taxtalar har tomonga sochilib ketdi!"
-        },
-        {
-          start: 104.5, end: 118.0,
-          en: "Pip and Clover bolted toward Barnaby's brick fortress! Barnaby swung the oak door open and pulled his brothers safely inside.",
-          uz: "Pip va Klover Barnabining g‘ishtli qal’asi tomon otilishdi! Barnabi eman eshikni ochib, ukalarini ichkariga tortib oldi."
-        },
-        {
-          start: 119.0, end: 133.5,
-          en: "The Bear huffed, puffed, and blew until he turned dizzy—yet not a single brick budged an inch!",
-          uz: "Ayiq boshi aylanguncha qayta-qayta pufladi — ammo birorta ham g‘isht joyidan qimirlamadi!"
-        },
-        {
-          start: 134.5, end: 148.5,
-          en: "Aha! Spotting the brick chimney on the roof, the sneaky Bear grabbed a ladder and climbed right to the top.",
-          uz: "Aha! Tomdagi mo‘rini ko‘rib qolgan ayyor Ayiq narvon qo‘yib, to‘g‘ri tomning tepasiga chiqib oldi."
-        },
-        {
-          start: 149.5, end: 164.0,
-          en: "Inside, clever Barnaby lit a roaring fire under a giant pot of spicy carrot soup! Steam began to hiss upward!",
-          uz: "Ichkarida esa aqlli Barnabi ulkan qozondagi achchiq sabzili sho‘rva ostiga olov yoqdi! Qaynoq bug‘ yuqoriga ko‘tarildi!"
-        },
-        {
-          start: 165.0, end: 179.5,
-          en: "As the Bear slid down the chimney... WHOOSH! A geyser of hot carrot steam launched him like a rocket into the sky!",
-          uz: "Ayiq mo‘ridan pastga sirg‘alib tushishi bilan... VUUUSH! Qaynoq bug‘ uni raketadek osmonga uchirib yubordi!"
-        },
-        {
-          start: 180.5, end: 194.5,
-          en: "SPLASH! The Bear landed straight into the muddy pond with a dizzy spin, then hurried away from the woods for good!",
-          uz: "SHALOP! Ayiq to‘g‘ri loyqa ko‘lmakka tushib boshi aylandi va o‘rmondan butunlay qochib ketdi!"
-        },
-        {
-          start: 195.5, end: 209.5,
-          en: "The three little bunnies danced in joy around their sturdy brick home, sharing warm carrot soup happily ever after!",
-          uz: "Uchta quvnoq quyoncha mustahkam g‘ishtli uylari oldida quvonch raqsiga tushib, issiq sabzili sho‘rvadan baham ko‘rishdi!"
-        }
-      ];
-
-      // ==========================================================
-      // 2. WEB AUDIO SYNTHESIZER (CARTOON SFX & BACKGROUND MUSIC)
-      // ==========================================================
-      class CartoonAudioEngine {
-        constructor() {
-          this.ctx = null;
-          this.masterGain = null;
-          this.musicTimer = null;
-          this.noteStep = 0;
-          this.lastWindTime = 0;
-          this.lastSplashTime = 0;
-        }
-
-        unlock() {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioCtx();
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = isMuted ? 0 : 0.32;
-            this.masterGain.connect(this.ctx.destination);
-            this.startMusicLoop();
-          }
-          if (this.ctx.state === 'suspended') {
-            this.ctx.resume();
-          }
-          audioUnlocked = true;
-          soundPill.style.display = 'none';
-          hud.classList.add('visible');
-          setTimeout(() => hud.classList.remove('visible'), 2500);
-          syncNarration(currentTime, true);
-        }
-
-        setMute(mute) {
-          isMuted = mute;
-          if (this.masterGain && this.ctx) {
-            this.masterGain.gain.setTargetAtTime(mute ? 0 : 0.32, this.ctx.currentTime, 0.05);
-          }
-          if (mute && 'speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-          } else if (!mute && audioUnlocked) {
-            syncNarration(currentTime, true);
-          }
-          btnMute.textContent = mute ? '🔇 Unmute' : '🔊 Sound On';
-        }
-
-        playNote(freq, dur, type = 'triangle', vol = 0.14) {
-          if (!this.ctx || isMuted || !isPlaying) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-          osc.connect(gain);
-          gain.connect(this.masterGain);
-          osc.start(now);
-          osc.stop(now + dur + 0.02);
-        }
-
-        triggerWindBlast(intensity = 1) {
-          if (!this.ctx || isMuted || !isPlaying) return;
-          const now = this.ctx.currentTime;
-          if (now - this.lastWindTime < 2.5) return;
-          this.lastWindTime = now;
-
-          const bufferSize = this.ctx.sampleRate * 1.4;
-          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
-          }
-          const noise = this.ctx.createBufferSource();
-          noise.buffer = buffer;
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(220, now);
-          filter.frequency.exponentialRampToValueAtTime(680 * intensity, now + 0.6);
-          filter.frequency.exponentialRampToValueAtTime(180, now + 1.35);
-
-          const gain = this.ctx.createGain();
-          gain.gain.setValueAtTime(0.01, now);
-          gain.gain.linearRampToValueAtTime(0.35 * intensity, now + 0.35);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.38);
-
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.masterGain);
-          noise.start(now);
-        }
-
-        triggerBoing() {
-          if (!this.ctx || isMuted || !isPlaying) return;
-          const now = this.ctx.currentTime;
-          if (now - this.lastSplashTime < 3.0) return;
-          this.lastSplashTime = now;
-
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(160, now);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.45);
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-          osc.connect(gain);
-          gain.connect(this.masterGain);
-          osc.start(now);
-          osc.stop(now + 0.52);
-        }
-
-        startMusicLoop() {
-          const cheerfulNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46];
-          const tenseNotes = [220.0, 233.08, 220.0, 196.0, 185.0, 196.0, 220.0, 164.81];
-
-          this.musicTimer = setInterval(() => {
-            if (!isPlaying || isMuted) return;
-            const isBearScene = (currentTime >= 25 && currentTime < 64) ||
-                                (currentTime >= 75 && currentTime < 104) ||
-                                (currentTime >= 118 && currentTime < 168);
-            const scale = isBearScene ? tenseNotes : cheerfulNotes;
-            const freq = scale[this.noteStep % scale.length];
-            // Duck music slightly while narrator is speaking
-            const speaking = window.speechSynthesis && window.speechSynthesis.speaking;
-            this.playNote(freq, 0.24, isBearScene ? 'sawtooth' : 'triangle', speaking ? 0.045 : 0.11);
-            this.noteStep++;
-          }, 340);
-        }
-      }
-
-      const audio = new CartoonAudioEngine();
-
-      // ==========================================================
-      // 3. SPEECH SYNTHESIS NARRATOR ENGINE
-      // ==========================================================
-      function speakText(text) {
-        if (!('speechSynthesis' in window) || !audioUnlocked || isMuted || !isPlaying) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        const voices = window.speechSynthesis.getVoices();
-
-        if (lang === 'uz') {
-          const uzVoice = voices.find(v => v.lang.toLowerCase().includes('uz')) ||
-                          voices.find(v => v.lang.toLowerCase().includes('tr')) ||
-                          voices.find(v => v.lang.toLowerCase().includes('ru'));
-          if (uzVoice) utter.voice = uzVoice;
-          utter.lang = 'uz-UZ';
-          utter.rate = 0.98;
-          utter.pitch = 1.06;
-        } else {
-          const enVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha') || v.name.includes('Daniel'))) ||
-                          voices.find(v => v.lang.startsWith('en'));
-          if (enVoice) utter.voice = enVoice;
-          utter.lang = 'en-US';
-          utter.rate = 1.02;
-          utter.pitch = 1.1;
-        }
-        window.speechSynthesis.speak(utter);
-      }
-
-      function syncNarration(t, forceSpeak = false) {
-        const idx = NARRATION_CUES.findIndex(c => t >= c.start && t <= c.end);
-        if (idx !== -1) {
-          const cue = NARRATION_CUES[idx];
-          subtitleBox.textContent = cue[lang];
-          subtitleBox.classList.remove('hidden');
-          if (idx !== activeCueIndex || forceSpeak) {
-            activeCueIndex = idx;
-            speakText(cue[lang]);
-          }
-        } else {
-          subtitleBox.classList.add('hidden');
-          if (forceSpeak) activeCueIndex = -1;
-        }
-      }
-
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-      }
-
-      // ==========================================================
-      // 4. ANIMATION & MATH HELPERS
-      // ==========================================================
-      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-      const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
-      const smoothstep = (edge0, edge1, x) => {
-        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
-        return t * t * (3 - 2 * t);
-      };
-
-      function formatTime(sec) {
+      // Video Export State (MediaRecorder + Canvas Stream)
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isExporting = false;
+      let exportStartTime = 0;
+      let exportMimeType = 'video/webm';
+      let exportFileExt = 'webm';
+      let exportMessageTimer = null;
         const s = Math.floor(sec);
         const m = Math.floor(s / 60);
         const r = s % 60;
@@ -515,7 +277,7 @@
       }
 
       // ==========================================================
-      // 5. EXPRESSIVE CHARACTER & WORLD RENDERERS
+      // 2. EXPRESSIVE CHARACTER & WORLD RENDERERS
       // ==========================================================
       function drawCloud(x, y, scale, speedT) {
         const cx = ((x + speedT * 18) % (W + 260)) - 130;
@@ -578,11 +340,9 @@
 
         const stride = Math.sin(runCycle);
         const hopY = Math.abs(stride) * bounce;
-        // Squash and stretch based on vertical hop velocity
         const stretchY = 1 + (hopY / 28) * 0.16 - (bounce > 0 && hopY < 3 ? 0.1 : 0);
         const squashX = 1 / Math.sqrt(stretchY);
 
-        // Automatic natural blinking
         const blinkPhase = (t * 0.7 + x * 0.01) % 3.4;
         const isBlinking = blinkPhase > 3.25;
 
@@ -601,7 +361,7 @@
 
         ctx.scale(facing * scale * squashX, scale * stretchY);
 
-        // Fluffy cotton tail (secondary follow-through)
+        // Fluffy cotton tail
         const tailWag = Math.sin(runCycle * 2) * 4;
         ctx.fillStyle = furColor;
         ctx.beginPath();
@@ -623,7 +383,6 @@
         ctx.beginPath();
         ctx.ellipse(0, -28, 22, 26, 0, 0, Math.PI * 2);
         ctx.fill();
-        // Overall buttons
         ctx.fillStyle = '#ffd166';
         ctx.beginPath();
         ctx.arc(8, -32, 3, 0, Math.PI * 2);
@@ -646,7 +405,7 @@
         const headTilt = mood === 'scared' ? -0.14 : (mood === 'cheer' ? Math.sin(t * 10) * 0.12 : stride * 0.06);
         ctx.rotate(headTilt);
 
-        // Long Bunny Ears (Secondary Motion & Wind Bending!)
+        // Long Bunny Ears
         const earBend = -0.18 - Math.abs(stride) * 0.28 - windForce * 0.55 + Math.sin(t * 5) * 0.05;
         [-6, 6].forEach((ex, idx) => {
           ctx.save();
@@ -675,7 +434,7 @@
         ctx.ellipse(11, 6, 6, 4, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Eyes & Eyebrows
+        // Eyes
         if (isBlinking) {
           ctx.strokeStyle = '#1e293b';
           ctx.lineWidth = 2.5;
@@ -689,7 +448,6 @@
           ctx.beginPath();
           ctx.arc(10, -4, eyeR, 0, Math.PI * 2);
           ctx.fill();
-          // Eye sparkle
           ctx.fillStyle = '#fff';
           ctx.beginPath();
           ctx.arc(11.5, -5.5, 1.7, 0, Math.PI * 2);
@@ -709,7 +467,7 @@
         }
         ctx.stroke();
 
-        // Pink twitching nose
+        // Pink nose
         ctx.fillStyle = '#ff758f';
         ctx.beginPath();
         ctx.ellipse(21, 1, 4, 3, 0, 0, Math.PI * 2);
@@ -727,12 +485,11 @@
           ctx.beginPath();
           ctx.arc(16, 7, 5, 0.1, Math.PI * 0.85);
           ctx.stroke();
-          // Cute buck teeth
           ctx.fillStyle = '#fff';
           ctx.fillRect(15, 7, 4, 4);
         }
 
-        // Cartoon Sweat Drops when scared!
+        // Cartoon Sweat Drops when scared
         if (mood === 'scared') {
           const dropY = ((t * 45) % 18);
           ctx.fillStyle = '#38bdf8';
@@ -757,7 +514,7 @@
         ctx.restore();
       }
 
-      // Expressive Giant Brown Bear with Puffing Cheeks, Squash/Stretch & Blinking
+      // Expressive Giant Brown Bear
       function drawBear(opts) {
         const {
           x, y, scale = 1, facing = 1, mood = 'prowl', walkCycle = 0,
@@ -781,7 +538,6 @@
         ctx.restore();
 
         ctx.rotate(spinAngle);
-        // Squash & stretch when inhaling huge breath
         const chestScaleX = 1 + puffAmount * 0.22;
         const chestScaleY = 1 + puffAmount * 0.14;
         ctx.scale(facing * scale * chestScaleX, scale * chestScaleY);
@@ -828,7 +584,7 @@
           ctx.fill();
         });
 
-        // Head base (flushes red when mega-puffing!)
+        // Head base
         ctx.fillStyle = puffAmount > 0.7 ? '#8c2f1b' : '#5c3820';
         ctx.beginPath();
         ctx.arc(0, 0, 38, 0, Math.PI * 2);
@@ -847,7 +603,7 @@
         ctx.ellipse(38 + puffAmount * 6, 1, 9, 7, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Eyes (Dizzy spirals if spun, angry brows otherwise)
+        // Eyes
         if (mood === 'dizzy') {
           ctx.strokeStyle = '#fff';
           ctx.lineWidth = 2.5;
@@ -880,7 +636,7 @@
         ctx.lineTo(24, -14);
         ctx.stroke();
 
-        // Mouth (O-shape blowing or grinning)
+        // Mouth
         if (mood === 'blow') {
           ctx.fillStyle = '#2b170a';
           ctx.beginPath();
@@ -909,7 +665,7 @@
       }
 
       // ==========================================================
-      // 6. HOUSES & SPECIAL EFFECTS RENDERERS
+      // 3. HOUSES & SPECIAL EFFECTS RENDERERS
       // ==========================================================
       function drawStrawHouse(x, y, buildP, collapseP, shake) {
         if (collapseP >= 1) return;
@@ -921,13 +677,11 @@
         ctx.translate(collapseP * 280, -collapseP * 140);
         ctx.rotate(collapseP * 1.4);
 
-        // Golden Straw Walls
         ctx.fillStyle = '#f4a261';
         ctx.beginPath();
         ctx.roundRect(-62, -105, 124, 105, 8);
         ctx.fill();
 
-        // Straw texture lines
         ctx.strokeStyle = '#e9c46a';
         ctx.lineWidth = 3;
         for (let i = -50; i <= 50; i += 14) {
@@ -937,7 +691,6 @@
           ctx.stroke();
         }
 
-        // Thatched Roof
         ctx.fillStyle = '#e9c46a';
         ctx.beginPath();
         ctx.moveTo(-78, -102);
@@ -946,7 +699,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Cute Door
         ctx.fillStyle = '#8d5524';
         ctx.beginPath();
         ctx.roundRect(-18, -56, 36, 56, [18, 18, 0, 0]);
@@ -965,13 +717,11 @@
         ctx.translate(collapseP * 240, -collapseP * 90);
         ctx.rotate(collapseP * 1.1);
 
-        // Timber Cabin Walls
         ctx.fillStyle = '#9c6644';
         ctx.beginPath();
         ctx.roundRect(-72, -120, 144, 120, 6);
         ctx.fill();
 
-        // Horizontal log planks
         ctx.strokeStyle = '#7f5539';
         ctx.lineWidth = 3;
         for (let py = -100; py < 0; py += 20) {
@@ -981,7 +731,6 @@
           ctx.stroke();
         }
 
-        // Wooden Roof
         ctx.fillStyle = '#6f4518';
         ctx.beginPath();
         ctx.moveTo(-88, -118);
@@ -990,7 +739,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Window & Door
         ctx.fillStyle = '#fef08a';
         ctx.fillRect(-52, -84, 26, 26);
         ctx.fillStyle = '#582f0e';
@@ -1085,24 +833,24 @@
       }
 
       // ==========================================================
-      // 7. MAIN SCENE CHOREOGRAPHY (0s TO 210s)
+      // 4. MAIN SCENE CHOREOGRAPHY (0s TO 210s)
       // ==========================================================
       function renderScene(t) {
-        // Determine Act Label
+        ctx.save();
+        ctx.scale(canvas.width / W, canvas.height / H);
+
         if (t < 25) actLabel.textContent = 'ACT 1 • BUILDING THE THREE HOUSES';
         else if (t < 75) actLabel.textContent = 'ACT 2 • THE STRAW HOUSE HURRICANE';
         else if (t < 118) actLabel.textContent = 'ACT 3 • THE WOODEN CABIN SHOWDOWN';
         else if (t < 180) actLabel.textContent = 'ACT 4 • THE BRICK FORTRESS & CHIMNEY TRAP';
         else actLabel.textContent = 'ACT 5 • SPLASH & HAPPY ENDING';
 
-        // Camera Zoom & Screen Shake
         let camZoom = 1.0;
         let camFocusX = W * 0.5;
         let camFocusY = H * 0.55;
         let screenShakeX = 0;
         let screenShakeY = 0;
 
-        // Wind blast triggers & camera shake
         const strawBlow = smoothstep(54, 57, t) * (1 - smoothstep(61, 63, t));
         const woodBlow1 = smoothstep(81, 83, t) * (1 - smoothstep(86, 88, t));
         const woodBlow2 = smoothstep(93, 96, t) * (1 - smoothstep(100, 102, t));
@@ -1112,10 +860,8 @@
         if (totalShake > 0.1) {
           screenShakeX = (Math.random() - 0.5) * totalShake;
           screenShakeY = (Math.random() - 0.5) * totalShake;
-          if (strawBlow > 0.3 || woodBlow2 > 0.3) audio.triggerWindBlast(woodBlow2 > 0.3 ? 1.35 : 1.0);
         }
 
-        // Dynamic camera focus during key moments
         if (t >= 148 && t < 179) {
           camZoom = lerp(1.0, 1.16, smoothstep(148, 152, t) * (1 - smoothstep(176, 179, t)));
           camFocusX = 960;
@@ -1127,7 +873,7 @@
         ctx.scale(camZoom, camZoom);
         ctx.translate(-camFocusX, -camFocusY);
 
-        // Sky Gradient (warm golden glow at finale)
+        // Sky Gradient
         const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
         if (t > 188) {
           skyGrad.addColorStop(0, '#38bdf8');
@@ -1177,7 +923,7 @@
         ctx.fillStyle = '#40916c';
         ctx.fillRect(-100, groundY, W + 200, 14);
 
-        // Pond on the far right (for Bear splash landing!)
+        // Pond on the far right
         ctx.fillStyle = '#0ea5e9';
         ctx.beginPath();
         ctx.ellipse(1155, 622, 95, 28, 0, 0, Math.PI * 2);
@@ -1205,23 +951,16 @@
         // ==========================================================
         // CHARACTER POSITIONS & STATES ACROSS ALL 5 ACTS
         // ==========================================================
-        // 1. PIP (White Bunny, Sky Blue Overalls)
         let pip = { x: 260, y: groundY + 12, facing: 1, mood: 'happy', run: t * 8, bounce: 12, wind: 0 };
-        // 2. CLOVER (Cream Bunny, Coral Overalls)
         let clover = { x: 590, y: groundY + 14, facing: 1, mood: 'happy', run: t * 7 + 1, bounce: 10, wind: 0 };
-        // 3. BARNABY (Light Gray Bunny, Emerald Overalls)
         let barnaby = { x: 930, y: groundY + 12, facing: 1, mood: 'happy', run: t * 6 + 2, bounce: 8, wind: 0 };
-
-        // 4. GIANT BROWN BEAR
         let bear = { x: -160, y: groundY + 18, facing: 1, mood: 'prowl', walk: t * 5, puff: 0, spin: 0, visible: false };
 
         if (t < 25) {
-          // Act 1: Building & celebrating
           pip.x = 260 + Math.sin(t * 2.5) * 38;
           clover.x = 590 + Math.cos(t * 2.2) * 42;
           barnaby.x = 930 + Math.sin(t * 1.8) * 34;
         } else if (t < 64) {
-          // Act 2: Bear arrives at Straw House
           bear.visible = true;
           bear.x = lerp(-140, 175, smoothstep(25, 39, t));
           bear.walk = t < 39 ? t * 6 : 0;
@@ -1234,12 +973,10 @@
             pip.bounce = 20;
             pip.run = t * 16;
           } else if (t < 60) {
-            // Hiding inside straw house until it blows away
             pip.x = 320;
             pip.bounce = 0;
             pip.mood = 'scared';
           } else {
-            // Sprinting from straw ruins to wooden cabin!
             const sprintP = smoothstep(60, 64, t);
             pip.x = lerp(320, 625, sprintP);
             pip.facing = 1;
@@ -1252,7 +989,6 @@
           clover.mood = t > 34 ? 'scared' : 'happy';
           barnaby.facing = -1;
         } else if (t < 105) {
-          // Act 3: Wooden Cabin Showdown
           bear.visible = true;
           bear.x = lerp(175, 495, smoothstep(74, 80, t));
           bear.walk = (t >= 74 && t < 80) ? t * 6 : 0;
@@ -1263,11 +999,9 @@
           bear.mood = (woodBlow1 > 0.1 || woodBlow2 > 0.1) ? 'blow' : 'prowl';
 
           if (t < 99) {
-            // Inside wooden cabin
             pip.x = 640; pip.bounce = 0; pip.mood = 'scared';
             clover.x = 665; clover.bounce = 0; clover.mood = 'scared';
           } else {
-            // Bolting to Brick Fortress!
             const p = smoothstep(99, 104.5, t);
             pip.x = lerp(635, 975, p);
             clover.x = lerp(660, 995, p);
@@ -1281,7 +1015,6 @@
           barnaby.facing = -1;
           barnaby.mood = 'cheer';
         } else if (t < 179) {
-          // Act 4: Brick Fortress, Chimney Climb & Carrot Soup Rocket!
           pip.x = 975; clover.x = 995; barnaby.x = 1010;
           pip.bounce = clover.bounce = barnaby.bounce = 0;
 
@@ -1292,15 +1025,12 @@
             bear.puff = smoothstep(119, 123.5, t) * (1 - smoothstep(129, 132, t));
             bear.mood = brickBlow > 0.1 ? 'blow' : 'prowl';
           } else if (t < 166) {
-            // Climbing onto the roof & peering down chimney
             const climbP = smoothstep(135, 146, t);
             bear.x = lerp(825, 1036, climbP);
             bear.y = lerp(groundY + 18, groundY - 220, climbP);
             bear.walk = climbP < 1 ? t * 9 : 0;
             bear.mood = 'prowl';
           } else {
-            // ROCKET LAUNCH FROM CHIMNEY STEAM!
-            audio.triggerBoing();
             const launchP = smoothstep(166, 179, t);
             bear.x = lerp(1036, 1155, launchP);
             bear.y = (groundY - 220) - Math.sin(launchP * Math.PI) * 380 + launchP * 235;
@@ -1308,7 +1038,6 @@
             bear.mood = 'shocked';
           }
         } else {
-          // Act 5: Splash in Pond & Happy Dance Finale!
           bear.visible = t < 194;
           if (bear.visible) {
             const retreatP = smoothstep(186, 194, t);
@@ -1318,7 +1047,6 @@
             bear.walk = retreatP > 0 ? t * 8 : 0;
           }
 
-          // Three Bunnies Dancing Together in Joy!
           pip.x = 840 + Math.sin(t * 4) * 14;
           clover.x = 925 + Math.cos(t * 4) * 14;
           barnaby.x = 1015 + Math.sin(t * 4 + 1) * 14;
@@ -1331,7 +1059,6 @@
           barnaby.run = t * 11 + 3;
         }
 
-        // Draw Bunnies (when outside houses)
         const pipInside = (t >= 38 && t < 60) || (t >= 64 && t < 99) || (t >= 104.5 && t < 179);
         const cloverInside = (t >= 64 && t < 99) || (t >= 104.5 && t < 179);
         const barnabyInside = (t >= 105 && t < 179);
@@ -1358,7 +1085,6 @@
           });
         }
 
-        // Draw Giant Brown Bear
         if (bear.visible) {
           drawBear({
             x: bear.x, y: bear.y, scale: 1.08, facing: bear.facing,
@@ -1366,13 +1092,12 @@
           });
         }
 
-        // Draw Wind Blasts
         if (strawBlow > 0.05) drawWindStream(bear.x + 70, bear.y - 125, strawBlow, t);
         if (woodBlow1 > 0.05) drawWindStream(bear.x + 70, bear.y - 125, woodBlow1 * 0.8, t);
         if (woodBlow2 > 0.05) drawWindStream(bear.x + 70, bear.y - 125, woodBlow2 * 1.3, t);
         if (brickBlow > 0.05) drawWindStream(bear.x + 70, bear.y - 125, brickBlow, t);
 
-        // Pond Water Splash Particles at 179s–183s
+        // Pond Water Splash Particles
         if (t >= 178.5 && t <= 183) {
           const sp = (t - 178.5) / 4.5;
           ctx.fillStyle = `rgba(186, 230, 253, ${1 - sp})`;
@@ -1385,9 +1110,7 @@
 
         ctx.restore(); // end camera transform
 
-        // ==========================================================
-        // OPENING TITLE CARD (0s–4s) & FINALE CARD (202s–210s)
-        // ==========================================================
+        // Opening Title Card (0s–4.5s)
         if (t < 4.5) {
           const alpha = 1 - smoothstep(3.2, 4.5, t);
           ctx.save();
@@ -1397,15 +1120,16 @@
           ctx.roundRect(W / 2 - 360, 74, 720, 108, 22);
           ctx.fill();
           ctx.fillStyle = '#ffd166';
-          ctx.font = '800 34px "Segoe UI", system-ui, sans-serif';
+          ctx.font = '800 34px "Fredoka", system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('THE THREE LITTLE BUNNIES', W / 2, 122);
           ctx.fillStyle = '#e2e8f0';
-          ctx.font = '600 20px "Segoe UI", system-ui, sans-serif';
+          ctx.font = '600 20px "Fredoka", system-ui, sans-serif';
           ctx.fillText('& THE BIG BROWN BEAR', W / 2, 156);
           ctx.restore();
         }
 
+        // Finale Card (202s–210s)
         if (t >= 202) {
           const alpha = smoothstep(202, 204, t);
           ctx.save();
@@ -1415,16 +1139,127 @@
           ctx.roundRect(W / 2 - 220, H / 2 - 65, 440, 130, 24);
           ctx.fill();
           ctx.fillStyle = '#ffd166';
-          ctx.font = '900 52px "Segoe UI", system-ui, sans-serif';
+          ctx.font = '900 52px "Fredoka", system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('THE END', W / 2, H / 2 + 16);
           ctx.restore();
         }
+
+        ctx.restore(); // end DPR scaling
       }
 
       // ==========================================================
-      // 8. MAIN ANIMATION LOOP & UI CONTROLS
+      // 5. MAIN ANIMATION LOOP & UI CONTROLS
       // ==========================================================
+      function setExportBannerTempMessage(msg, durationMs = 4000) {
+        if (exportMessageTimer) clearTimeout(exportMessageTimer);
+        exportStatusText.textContent = msg;
+        btnStopExport.style.display = 'none';
+        exportBanner.classList.add('active');
+        exportMessageTimer = setTimeout(() => {
+          if (!isExporting) {
+            exportBanner.classList.remove('active');
+            btnStopExport.style.display = '';
+          }
+        }, durationMs);
+      }
+
+      function getSupportedMimeType() {
+        if (typeof MediaRecorder === 'undefined') return null;
+        const candidates = [
+          { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+          { mime: 'video/mp4', ext: 'mp4' },
+          { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+          { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+          { mime: 'video/webm', ext: 'webm' }
+        ];
+        for (const item of candidates) {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(item.mime)) {
+            return item;
+          }
+        }
+        return { mime: '', ext: 'webm' };
+      }
+
+      function stopAndSaveVideoExport() {
+        if (!isExporting || !mediaRecorder) return;
+        isExporting = false;
+        btnExport.disabled = false;
+        btnExport.textContent = '⬇ Export Video';
+        if (mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }
+
+      function startVideoExport() {
+        if (isExporting) return;
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+          setExportBannerTempMessage('Video export is not supported in this browser.', 4500);
+          return;
+        }
+
+        const supported = getSupportedMimeType();
+        if (!supported) {
+          setExportBannerTempMessage('MediaRecorder is unavailable in this browser.', 4500);
+          return;
+        }
+
+        if (exportMessageTimer) clearTimeout(exportMessageTimer);
+        btnStopExport.style.display = '';
+        recordedChunks = [];
+        exportFileExt = supported.ext;
+
+        // Start cleanly from 00:00 so the exported video captures the full story
+        currentTime = 0;
+        isPlaying = true;
+        btnPlay.textContent = '⏸ Pause';
+        renderScene(0);
+
+        try {
+          const stream = canvas.captureStream(30);
+          const options = { videoBitsPerSecond: 5000000 };
+          if (supported.mime) options.mimeType = supported.mime;
+
+          mediaRecorder = new MediaRecorder(stream, options);
+          exportMimeType = mediaRecorder.mimeType || supported.mime || 'video/webm';
+
+          mediaRecorder.ondataavailable = (event) => {
+            if (event.data && event.data.size > 0) {
+              recordedChunks.push(event.data);
+            }
+          };
+
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: exportMimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `Three_Little_Bunnies_Cartoon.${exportFileExt}`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }, 1000);
+            setExportBannerTempMessage(`Saved Three_Little_Bunnies_Cartoon.${exportFileExt}!`, 4000);
+          };
+
+          mediaRecorder.start(250);
+          isExporting = true;
+          exportStartTime = currentTime;
+          btnExport.disabled = true;
+          btnExport.textContent = '⏺ Recording...';
+          exportBanner.classList.add('active');
+          exportStatusText.textContent = `REC 0% (00:00 / ${formatTime(TOTAL_DURATION)})`;
+        } catch (err) {
+          isExporting = false;
+          btnExport.disabled = false;
+          btnExport.textContent = '⬇ Export Video';
+          setExportBannerTempMessage('Could not start video recording in this preview.', 4500);
+        }
+      }
+
       function tick(now) {
         const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
         lastFrameTime = now;
@@ -1432,62 +1267,55 @@
         if (isPlaying) {
           currentTime += dt;
           if (currentTime >= TOTAL_DURATION) {
+            if (isExporting) {
+              currentTime = TOTAL_DURATION;
+              renderScene(currentTime);
+              scrubber.value = currentTime.toFixed(1);
+              timeLabel.textContent = `${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)}`;
+              stopAndSaveVideoExport();
+              requestAnimationFrame(tick);
+              return;
+            }
             currentTime = 0;
-            activeCueIndex = -1;
           }
           scrubber.value = currentTime.toFixed(1);
           timeLabel.textContent = `${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)}`;
-          syncNarration(currentTime, false);
+        }
+
+        if (isExporting) {
+          const span = Math.max(1, TOTAL_DURATION - exportStartTime);
+          const pct = clamp(Math.round(((currentTime - exportStartTime) / span) * 100), 0, 100);
+          exportStatusText.textContent = `REC ${pct}% (${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)})`;
         }
 
         renderScene(currentTime);
         requestAnimationFrame(tick);
       }
 
-      // User interactions
-      soundPill.addEventListener('click', () => audio.unlock());
-      canvas.addEventListener('click', () => {
-        if (!audioUnlocked) audio.unlock();
-      });
-
       btnPlay.addEventListener('click', () => {
         isPlaying = !isPlaying;
         btnPlay.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
-        if (!isPlaying && 'speechSynthesis' in window) {
-          window.speechSynthesis.pause();
-        } else if (isPlaying && 'speechSynthesis' in window) {
-          window.speechSynthesis.resume();
-        }
       });
 
       btnRestart.addEventListener('click', () => {
         currentTime = 0;
-        activeCueIndex = -1;
         isPlaying = true;
         btnPlay.textContent = '⏸ Pause';
-        syncNarration(0, true);
       });
 
-      btnLang.addEventListener('click', () => {
-        lang = lang === 'en' ? 'uz' : 'en';
-        btnLang.textContent = lang === 'en' ? '🌐 EN' : '🌐 UZ';
-        syncNarration(currentTime, true);
-      });
-
-      btnMute.addEventListener('click', () => {
-        if (!audioUnlocked) audio.unlock();
-        else audio.setMute(!isMuted);
-      });
+      btnExport.addEventListener('click', startVideoExport);
+      btnStopExport.addEventListener('click', stopAndSaveVideoExport);
 
       scrubber.addEventListener('input', (e) => {
         currentTime = parseFloat(e.target.value);
         timeLabel.textContent = `${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)}`;
-        syncNarration(currentTime, true);
       });
 
-      // Start immediately on load
+      // Render first frame immediately and start animation loop
+      renderScene(0);
       requestAnimationFrame(tick);
     })();
   </script>
 </body>
 </html>
+```
